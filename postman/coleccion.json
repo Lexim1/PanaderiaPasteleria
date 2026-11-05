@@ -84,6 +84,10 @@
     {
       "key": "pedidoCajeroId",
       "value": ""
+    },
+    {
+      "key": "fechaHoy",
+      "value": ""
     }
   ],
   "item": [
@@ -116,7 +120,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "const tag=String(Date.now());pm.collectionVariables.set('runTag',tag);pm.collectionVariables.set('nuevoCodigo','API-'+tag);pm.collectionVariables.set('insumoCodigo','API-I-'+tag);"
+                  "const tag=String(Date.now());pm.collectionVariables.set('runTag',tag);pm.collectionVariables.set('fechaHoy',new Date().toISOString().slice(0,10));pm.collectionVariables.set('nuevoCodigo','API-'+tag);pm.collectionVariables.set('insumoCodigo','API-I-'+tag);"
                 ]
               }
             },
@@ -1547,7 +1551,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/pedidos?estado=PENDIENTE&desde=2026-11-05&hasta=2026-11-05&page=0&size=50",
+              "raw": "{{baseUrl}}/api/pedidos?estado=PENDIENTE&desde={{fechaHoy}}&hasta={{fechaHoy}}&page=0&size=50",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -1565,7 +1569,7 @@
                 "exec": [
                   "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});",
                   "const j=pm.response.json();",
-                  "pm.expect(j.content.every(x=>x.estado==='PENDIENTE'&&x.fechaCreacion.startsWith('2026-11-05'))).to.eql(true);"
+                  "pm.expect(j.content.every(x=>x.estado==='PENDIENTE'&&x.fechaCreacion.startsWith(pm.collectionVariables.get('fechaHoy')))).to.eql(true);"
                 ]
               }
             }
