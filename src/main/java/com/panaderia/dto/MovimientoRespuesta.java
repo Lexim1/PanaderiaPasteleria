@@ -1,0 +1,2 @@
+package com.panaderia.dto;import java.math.BigDecimal;import java.time.LocalDateTime;import com.panaderia.domain.MovimientoInsumo;
+public record MovimientoRespuesta(Long id,Long insumoId,String tipo,BigDecimal cantidad,String motivo,String usuario,LocalDateTime fecha){public static MovimientoRespuesta desde(MovimientoInsumo m){return new MovimientoRespuesta(m.getId(),m.getInsumo().getId(),m.getTipo().name(),m.getCantidad(),m.getMotivo(),m.getUsuario()==null?null:m.getUsuario().getUsername(),m.getFecha());}}

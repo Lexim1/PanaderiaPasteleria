@@ -1,0 +1,2 @@
+package com.panaderia.dto;import java.math.BigDecimal;import java.time.*;import com.panaderia.domain.Insumo;
+public record InsumoRespuesta(Long id,String codigo,String nombre,String unidadMedida,BigDecimal stockActual,BigDecimal stockMinimo,boolean activo,boolean bajoMinimo){public static InsumoRespuesta desde(Insumo i){return new InsumoRespuesta(i.getId(),i.getCodigo(),i.getNombre(),i.getUnidadMedida(),i.getStockActual(),i.getStockMinimo(),i.isActivo(),i.getStockActual().compareTo(i.getStockMinimo())<=0);}}

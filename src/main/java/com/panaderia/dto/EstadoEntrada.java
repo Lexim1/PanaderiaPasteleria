@@ -1,0 +1,1 @@
+package com.panaderia.dto;public record EstadoEntrada(Boolean activo){}

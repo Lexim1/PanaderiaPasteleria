@@ -1,0 +1,1 @@
+package com.panaderia.dto;import com.panaderia.domain.Pedido;import jakarta.validation.constraints.NotNull;public record EstadoPedidoEntrada(@NotNull(message="El estado es obligatorio") Pedido.Estado estado){}

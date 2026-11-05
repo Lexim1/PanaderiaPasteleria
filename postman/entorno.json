@@ -1,0 +1,63 @@
+{
+  "id": "4388e7dd-63b7-48ae-aadc-650c4a13e4cd",
+  "name": "Panadería Local",
+  "values": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "adminUser",
+      "value": "admin1",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "adminPassword",
+      "value": "admin123",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "cajeroUser",
+      "value": "cajero1",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "cajeroPassword",
+      "value": "cajero1123",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "admin2User",
+      "value": "admin2",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "admin2Password",
+      "value": "admin123",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "cajero2User",
+      "value": "cajero2",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "cajero2Password",
+      "value": "cajero2123",
+      "type": "default",
+      "enabled": true
+    }
+  ],
+  "_postman_variable_scope": "environment",
+  "_postman_exported_at": "2026-11-05T21:00:00.000Z",
+  "_postman_exported_using": "Codex"
+}

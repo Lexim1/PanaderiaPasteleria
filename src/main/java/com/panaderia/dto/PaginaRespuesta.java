@@ -1,0 +1,1 @@
+package com.panaderia.dto;import java.util.List;public record PaginaRespuesta<T>(List<T> content,int page,int size,long totalElements,int totalPages){}

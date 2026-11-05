@@ -1,0 +1,3 @@
+package com.panaderia.dto;
+import jakarta.validation.Valid;import jakarta.validation.constraints.*;import java.util.*;import com.panaderia.domain.Pedido;
+public record PedidoDto(@NotBlank(message="El nombre del cliente es obligatorio") String nombreCliente,String contacto,@NotNull(message="La modalidad es obligatoria") Pedido.Modalidad modalidad,String direccionEntrega,@NotEmpty(message="Debe incluir al menos un producto") List<@Valid Item> items){public record Item(@NotNull(message="El producto es obligatorio") Long productoId,@Positive(message="La cantidad debe ser mayor que cero") int cantidad){}}

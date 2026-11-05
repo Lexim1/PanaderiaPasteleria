@@ -1,0 +1,3 @@
+package com.panaderia.service;
+import com.panaderia.domain.Usuario; import com.panaderia.repository.UsuarioRepository; import org.springframework.security.core.context.SecurityContextHolder; import org.springframework.stereotype.Service;
+@Service public class EmpresaContexto { private final UsuarioRepository usuarios; public EmpresaContexto(UsuarioRepository u){usuarios=u;} public Usuario usuario(){String n=SecurityContextHolder.getContext().getAuthentication().getName(); return usuarios.findByUsername(n).orElseThrow();} public Long empresaId(){return usuario().getEmpresa().getId();} public boolean admin(){return usuario().getRol()==Usuario.Rol.ADMIN;} }

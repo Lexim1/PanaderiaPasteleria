@@ -1,0 +1,1 @@
+package com.panaderia.dto; import jakarta.validation.constraints.*; import java.math.BigDecimal; public record InsumoDto(@NotBlank String codigo,@NotBlank String nombre,@NotBlank String unidadMedida,@NotNull @PositiveOrZero BigDecimal stockActual,@NotNull @PositiveOrZero BigDecimal stockMinimo,boolean activo){}

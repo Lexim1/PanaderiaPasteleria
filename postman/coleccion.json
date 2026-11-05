@@ -1,0 +1,3132 @@
+{
+  "info": {
+    "_postman_id": "73dbedb4-4db8-4dd9-9b9c-6db19a4adfc7",
+    "name": "Panadería API - pruebas de aceptación",
+    "description": "Ejecutable contra MySQL precargado. Incluye casos de autenticación, autorización, validación, aislamiento y reglas. Los recursos de prueba reciben IDs automáticamente.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "basic",
+    "basic": [
+      {
+        "key": "username",
+        "value": "{{adminUser}}",
+        "type": "string"
+      },
+      {
+        "key": "password",
+        "value": "{{adminPassword}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "runTag",
+      "value": ""
+    },
+    {
+      "key": "nuevoCodigo",
+      "value": "API-{{runTag}}"
+    },
+    {
+      "key": "insumoCodigo",
+      "value": "API-I-{{runTag}}"
+    },
+    {
+      "key": "nuevoProductoId",
+      "value": ""
+    },
+    {
+      "key": "producto1Id",
+      "value": ""
+    },
+    {
+      "key": "producto2Id",
+      "value": ""
+    },
+    {
+      "key": "producto3Id",
+      "value": ""
+    },
+    {
+      "key": "stockInicial1",
+      "value": ""
+    },
+    {
+      "key": "stockInicial2",
+      "value": ""
+    },
+    {
+      "key": "precioInicial1",
+      "value": ""
+    },
+    {
+      "key": "precioInicial2",
+      "value": ""
+    },
+    {
+      "key": "insumoId",
+      "value": ""
+    },
+    {
+      "key": "movimientoId",
+      "value": ""
+    },
+    {
+      "key": "pedidoId",
+      "value": ""
+    },
+    {
+      "key": "pedidoLocalId",
+      "value": ""
+    },
+    {
+      "key": "pedidoCajeroId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "1. Sin credenciales 401",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const tag=String(Date.now());pm.collectionVariables.set('runTag',tag);pm.collectionVariables.set('nuevoCodigo','API-'+tag);pm.collectionVariables.set('insumoCodigo','API-I-'+tag);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 401',function(){pm.response.to.have.status(401);});",
+                  "pm.test('Respuesta JSON',function(){pm.response.to.be.json;});",
+                  "pm.test('Objeto JSON',function(){pm.expect(pm.response.json()).to.be.an('object');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2. Admin válido 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});",
+                  "pm.test('Respuesta JSON',function(){pm.response.to.be.json;});",
+                  "pm.test('Objeto JSON',function(){pm.expect(pm.response.json()).to.be.an('object');});",
+                  "const j=pm.response.json();pm.expect(j).to.have.all.keys('username','rol','empresa');pm.expect(j.rol).to.eql('ADMIN');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3. Clave incorrecta 401",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminUser}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{badPassword}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 401',function(){pm.response.to.have.status(401);});",
+                  "pm.test('Respuesta JSON',function(){pm.response.to.be.json;});",
+                  "pm.test('Objeto JSON',function(){pm.expect(pm.response.json()).to.be.an('object');});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Productos",
+      "item": [
+        {
+          "name": "4. Lista paginada y captura IDs de semillas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/productos?page=0&size=100",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "productos?page=0&size=100"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});",
+                  "pm.test('Respuesta JSON',function(){pm.response.to.be.json;});",
+                  "pm.test('Objeto JSON',function(){pm.expect(pm.response.json()).to.be.an('object');});",
+                  "const j=pm.response.json();pm.expect(j.content).to.be.an('array');pm.expect(j).to.have.keys('content','page','size','totalElements','totalPages');const a=j.content.find(x=>x.codigo==='P101'),b=j.content.find(x=>x.codigo==='P102'),c=j.content.find(x=>x.codigo==='P103');pm.expect(a).to.exist;pm.expect(b).to.exist;pm.expect(c).to.exist;pm.collectionVariables.set('producto1Id',a.id);pm.collectionVariables.set('producto2Id',b.id);pm.collectionVariables.set('producto3Id',c.id);pm.collectionVariables.set('stockInicial1',a.stock);pm.collectionVariables.set('precioInicial1',a.precio);pm.collectionVariables.set('stockInicial2',b.stock);pm.collectionVariables.set('precioInicial2',b.precio);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4b. Buscar por q y activo combinados",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/productos?q=Pan&activo=true&page=0&size=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "productos?q=Pan&activo=true&page=0&size=10"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});",
+                  "const j=pm.response.json();",
+                  "pm.expect(j.content.every(x=>x.activo&&((x.nombre+' '+x.codigo).toLowerCase().includes('pan')))).to.eql(true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "5. Crear producto",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/productos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "productos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"codigo\": \"{{nuevoCodigo}}\", \"nombre\": \"Producto Postman\", \"categoria\": \"Prueba\", \"unidadVenta\": \"unidad\", \"precio\": 7.25, \"activo\": true}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',function(){pm.response.to.have.status(201);});",
+                  "pm.test('Respuesta JSON',function(){pm.response.to.be.json;});",
+                  "pm.test('Objeto JSON',function(){pm.expect(pm.response.json()).to.be.an('object');});",
+                  "const x=pm.response.json();pm.expect(x.id).to.exist;pm.collectionVariables.set('nuevoProductoId',x.id);",
+                  "pm.test('Location al crear',function(){pm.response.to.have.header('Location');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "6. Validación precio y nombre 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/productos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "productos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"codigo\": \"INVALIDO\", \"nombre\": \"\", \"precio\": -5, \"activo\": true}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400',function(){pm.response.to.have.status(400);});",
+                  "pm.test('Respuesta JSON',function(){pm.response.to.be.json;});",
+                  "pm.test('Objeto JSON',function(){pm.expect(pm.response.json()).to.be.an('object');});",
+                  "const e=pm.response.json().errors.map(x=>x.campo);pm.expect(e).to.include('nombre');pm.expect(e).to.include('precio');",
+                  "pm.test('Location al crear',function(){pm.response.to.have.header('Location');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "7. Código duplicado empresa 1 409",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/productos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "productos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"codigo\": \"P101\", \"nombre\": \"Duplicado\", \"precio\": 2, \"activo\": true}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409',function(){pm.response.to.have.status(409);});",
+                  "pm.test('Respuesta JSON',function(){pm.response.to.be.json;});",
+                  "pm.test('Objeto JSON',function(){pm.expect(pm.response.json()).to.be.an('object');});",
+                  "pm.test('Location al crear',function(){pm.response.to.have.header('Location');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "8a. GET por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/productos/{{nuevoProductoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "productos",
+                "{{nuevoProductoId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});",
+                  "pm.test('Respuesta JSON',function(){pm.response.to.be.json;});",
+                  "pm.test('Objeto JSON',function(){pm.expect(pm.response.json()).to.be.an('object');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "8b. PUT cambia datos e ignora stock",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/productos/{{nuevoProductoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "productos",
+                "{{nuevoProductoId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"codigo\": \"{{nuevoCodigo}}\", \"nombre\": \"Producto Postman Editado\", \"categoria\": \"Prueba\", \"unidadVenta\": \"unidad\", \"precio\": 8.5, \"activo\": true, \"stock\": 99999}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});",
+                  "pm.test('Respuesta JSON',function(){pm.response.to.be.json;});",
+                  "pm.test('Objeto JSON',function(){pm.expect(pm.response.json()).to.be.an('object');});",
+                  "const j=pm.response.json();pm.expect(j.nombre).to.eql('Producto Postman Editado');pm.expect(j.stock).to.eql(0);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "8c. PUT inexistente 404",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/productos/99999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "productos",
+                "99999999"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"codigo\": \"NO-EXISTE\", \"nombre\": \"No existe\", \"precio\": 2, \"activo\": true}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404',function(){pm.response.to.have.status(404);});",
+                  "pm.test('Respuesta JSON',function(){pm.response.to.be.json;});",
+                  "pm.test('Objeto JSON',function(){pm.expect(pm.response.json()).to.be.an('object');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "9a. Desactivar",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/productos/{{nuevoProductoId}}/estado",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "productos",
+                "{{nuevoProductoId}}",
+                "estado"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"activo\": false}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});",
+                  "pm.test('Respuesta JSON',function(){pm.response.to.be.json;});",
+                  "pm.test('Objeto JSON',function(){pm.expect(pm.response.json()).to.be.an('object');});",
+                  "pm.expect(pm.response.json().activo).to.eql(false);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "9b. Reactivar",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/productos/{{nuevoProductoId}}/estado",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "productos",
+                "{{nuevoProductoId}}",
+                "estado"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"activo\": true}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});",
+                  "pm.test('Respuesta JSON',function(){pm.response.to.be.json;});",
+                  "pm.test('Objeto JSON',function(){pm.expect(pm.response.json()).to.be.an('object');});",
+                  "pm.expect(pm.response.json().activo).to.eql(true);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Insumos",
+      "item": [
+        {
+          "name": "12. Lista paginada e indicador bajo mínimo",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/insumos?page=0&size=100",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "insumos?page=0&size=100"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});",
+                  "pm.test('Respuesta JSON',function(){pm.response.to.be.json;});",
+                  "pm.test('Objeto JSON',function(){pm.expect(pm.response.json()).to.be.an('object');});",
+                  "const j=pm.response.json();pm.expect(j.content).to.be.an('array');if(j.content.length)pm.expect(j.content[0]).to.have.property('bajoMinimo');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "12a. Buscar insumos por q y activo",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/insumos?q=Harina&activo=true&page=0&size=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "insumos?q=Harina&activo=true&page=0&size=10"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});",
+                  "const j=pm.response.json();",
+                  "pm.expect(j.content.every(x=>x.activo&&((x.nombre+' '+x.codigo).toLowerCase().includes('harina')))).to.eql(true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear insumo controlado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/insumos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "insumos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"codigo\": \"{{insumoCodigo}}\", \"nombre\": \"Insumo Postman\", \"unidadMedida\": \"kg\", \"stockActual\": 10, \"stockMinimo\": 2, \"activo\": true}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',function(){pm.response.to.have.status(201);});",
+                  "pm.test('Respuesta JSON',function(){pm.response.to.be.json;});",
+                  "pm.test('Objeto JSON',function(){pm.expect(pm.response.json()).to.be.an('object');});",
+                  "const x=pm.response.json();pm.expect(x.id).to.exist;pm.collectionVariables.set('insumoId',x.id);",
+                  "pm.test('Location al crear',function(){pm.response.to.have.header('Location');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "12b. GET insumo creado",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/insumos/{{insumoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "insumos",
+                "{{insumoId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});pm.test('DTO e indicador',function(){pm.expect(pm.response.json()).to.have.property('bajoMinimo');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "12c. PUT insumo",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"codigo\":\"{{insumoCodigo}}\",\"nombre\":\"Insumo Postman Editado\",\"unidadMedida\":\"kg\",\"stockActual\":10,\"stockMinimo\":2,\"activo\":true}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/insumos/{{insumoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "insumos",
+                "{{insumoId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});pm.test('Actualizado',function(){pm.expect(pm.response.json().nombre).to.eql('Insumo Postman Editado');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "13a. Entrada 5",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/insumos/{{insumoId}}/movimientos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "insumos",
+                "{{insumoId}}",
+                "movimientos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"tipo\": \"ENTRADA\", \"cantidad\": 5, \"motivo\": \"Prueba Postman\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',function(){pm.response.to.have.status(201);});",
+                  "pm.test('Respuesta JSON',function(){pm.response.to.be.json;});",
+                  "pm.test('Objeto JSON',function(){pm.expect(pm.response.json()).to.be.an('object');});",
+                  "const x=pm.response.json();pm.expect(x.id).to.exist;pm.collectionVariables.set('movimientoId',x.id);",
+                  "pm.test('Location al crear',function(){pm.response.to.have.header('Location');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "13b. GET movimientos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/insumos/{{insumoId}}/movimientos?page=0&size=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "insumos",
+                "{{insumoId}}",
+                "movimientos?page=0&size=20"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});",
+                  "pm.test('Respuesta JSON',function(){pm.response.to.be.json;});",
+                  "pm.test('Objeto JSON',function(){pm.expect(pm.response.json()).to.be.an('object');});",
+                  "const j=pm.response.json();pm.expect(j.content.some(x=>x.tipo==='ENTRADA'&&Number(x.cantidad)===5)).to.eql(true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "14. Salida sobre stock 409",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/insumos/{{insumoId}}/movimientos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "insumos",
+                "{{insumoId}}",
+                "movimientos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"tipo\": \"SALIDA\", \"cantidad\": 999, \"motivo\": \"Excede stock\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409',function(){pm.response.to.have.status(409);});",
+                  "pm.test('Respuesta JSON',function(){pm.response.to.be.json;});",
+                  "pm.test('Objeto JSON',function(){pm.expect(pm.response.json()).to.be.an('object');});",
+                  "pm.test('Location al crear',function(){pm.response.to.have.header('Location');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "14b. Stock tras salida fallida no cambia",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/insumos/{{insumoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "insumos",
+                "{{insumoId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});pm.test('stock quedó en 15',function(){pm.expect(Number(pm.response.json().stockActual)).to.eql(15);});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "15a. Cantidad cero 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/insumos/{{insumoId}}/movimientos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "insumos",
+                "{{insumoId}}",
+                "movimientos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"tipo\": \"ENTRADA\", \"cantidad\": 0, \"motivo\": \"Inválido\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400',function(){pm.response.to.have.status(400);});",
+                  "pm.test('Respuesta JSON',function(){pm.response.to.be.json;});",
+                  "pm.test('Objeto JSON',function(){pm.expect(pm.response.json()).to.be.an('object');});",
+                  "pm.expect(pm.response.json().errors).to.be.an('array');",
+                  "pm.test('Location al crear',function(){pm.response.to.have.header('Location');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "15b. Cantidad negativa 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/insumos/{{insumoId}}/movimientos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "insumos",
+                "{{insumoId}}",
+                "movimientos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"tipo\": \"ENTRADA\", \"cantidad\": -1, \"motivo\": \"Inválido\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400',function(){pm.response.to.have.status(400);});",
+                  "pm.test('Respuesta JSON',function(){pm.response.to.be.json;});",
+                  "pm.test('Objeto JSON',function(){pm.expect(pm.response.json()).to.be.an('object');});",
+                  "pm.test('Location al crear',function(){pm.response.to.have.header('Location');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "15c. Tipo inválido 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/insumos/{{insumoId}}/movimientos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "insumos",
+                "{{insumoId}}",
+                "movimientos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"tipo\": \"OTRO\", \"cantidad\": 1, \"motivo\": \"Inválido\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400',function(){pm.response.to.have.status(400);});",
+                  "pm.test('Respuesta JSON',function(){pm.response.to.be.json;});",
+                  "pm.test('Objeto JSON',function(){pm.expect(pm.response.json()).to.be.an('object');});",
+                  "pm.test('Location al crear',function(){pm.response.to.have.header('Location');});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Pedidos",
+      "item": [
+        {
+          "name": "17. Pedido dos productos; total servidor y stock",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/pedidos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pedidos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nombreCliente\": \"Postman Runner\", \"contacto\": \"3000000000\", \"modalidad\": \"LOCAL\", \"items\": [{\"productoId\": \"{{producto1Id}}\", \"cantidad\": 2}, {\"productoId\": \"{{producto2Id}}\", \"cantidad\": 1}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',function(){pm.response.to.have.status(201);});",
+                  "pm.test('Respuesta JSON',function(){pm.response.to.be.json;});",
+                  "pm.test('Objeto JSON',function(){pm.expect(pm.response.json()).to.be.an('object');});",
+                  "const x=pm.response.json();pm.expect(x.id).to.exist;pm.collectionVariables.set('pedidoId',x.id);",
+                  "const j=pm.response.json();pm.expect(j.items).to.have.length(2);pm.expect(Number(j.total)).to.eql(Number(pm.collectionVariables.get('precioInicial1'))*2+Number(pm.collectionVariables.get('precioInicial2')));",
+                  "pm.test('Location al crear',function(){pm.response.to.have.header('Location');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "18. Ignora total y precioUnitario falsos",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/pedidos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pedidos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nombreCliente\": \"Postman Runner\", \"contacto\": \"3000000000\", \"modalidad\": \"LOCAL\", \"items\": [{\"productoId\": \"{{producto1Id}}\", \"cantidad\": 1, \"precioUnitario\": 0, \"subtotal\": 0}], \"total\": 0, \"precioUnitario\": 0}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',function(){pm.response.to.have.status(201);});",
+                  "pm.test('Respuesta JSON',function(){pm.response.to.be.json;});",
+                  "pm.test('Objeto JSON',function(){pm.expect(pm.response.json()).to.be.an('object');});",
+                  "const j=pm.response.json();pm.expect(Number(j.total)).to.eql(Number(pm.collectionVariables.get('precioInicial1')));pm.expect(Number(j.items[0].precioUnitario)).to.eql(Number(pm.collectionVariables.get('precioInicial1')));",
+                  "pm.test('Location al crear',function(){pm.response.to.have.header('Location');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "19a. Pedido segundo ítem sin stock revierte 409",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/pedidos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pedidos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nombreCliente\": \"Postman Runner\", \"contacto\": \"3000000000\", \"modalidad\": \"LOCAL\", \"items\": [{\"productoId\": \"{{producto1Id}}\", \"cantidad\": 1}, {\"productoId\": \"{{producto2Id}}\", \"cantidad\": 99999}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409',function(){pm.response.to.have.status(409);});",
+                  "pm.test('Respuesta JSON',function(){pm.response.to.be.json;});",
+                  "pm.test('Objeto JSON',function(){pm.expect(pm.response.json()).to.be.an('object');});",
+                  "pm.test('Location al crear',function(){pm.response.to.have.header('Location');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "19b. Comprueba rollback del primer producto",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/productos/{{producto1Id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "productos",
+                "{{producto1Id}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});",
+                  "pm.test('Respuesta JSON',function(){pm.response.to.be.json;});",
+                  "pm.test('Objeto JSON',function(){pm.expect(pm.response.json()).to.be.an('object');});",
+                  "pm.expect(pm.response.json().stock).to.eql(Number(pm.collectionVariables.get('stockInicial1'))-3);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "19c. Comprueba rollback del segundo producto",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/productos/{{producto2Id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "productos",
+                "{{producto2Id}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});pm.test('Stock del segundo producto sin cambio por rollback',function(){pm.expect(pm.response.json().stock).to.eql(Number(pm.collectionVariables.get('stockInicial2'))-1);});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "20. Desactivar producto de prueba",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"activo\":false}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/productos/{{nuevoProductoId}}/estado",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "productos",
+                "{{nuevoProductoId}}",
+                "estado"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "20a. Producto inactivo 409",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/pedidos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pedidos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nombreCliente\": \"Postman Runner\", \"contacto\": \"3000000000\", \"modalidad\": \"LOCAL\", \"items\": [{\"productoId\": \"{{nuevoProductoId}}\", \"cantidad\": 1}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409',function(){pm.response.to.have.status(409);});",
+                  "pm.test('Respuesta JSON',function(){pm.response.to.be.json;});",
+                  "pm.test('Objeto JSON',function(){pm.expect(pm.response.json()).to.be.an('object');});",
+                  "pm.test('Location al crear',function(){pm.response.to.have.header('Location');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "20c. Reactivar producto de prueba",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"activo\":true}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/productos/{{nuevoProductoId}}/estado",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "productos",
+                "{{nuevoProductoId}}",
+                "estado"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "20b. Producto inexistente 404",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/pedidos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pedidos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nombreCliente\": \"Postman Runner\", \"contacto\": \"3000000000\", \"modalidad\": \"LOCAL\", \"items\": [{\"productoId\": 99999999, \"cantidad\": 1}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404',function(){pm.response.to.have.status(404);});",
+                  "pm.test('Respuesta JSON',function(){pm.response.to.be.json;});",
+                  "pm.test('Objeto JSON',function(){pm.expect(pm.response.json()).to.be.an('object');});",
+                  "pm.test('Location al crear',function(){pm.response.to.have.header('Location');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "21a. Items vacíos 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/pedidos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pedidos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nombreCliente\": \"Postman Runner\", \"contacto\": \"3000000000\", \"modalidad\": \"LOCAL\", \"items\": [{\"productoId\": \"{{producto1Id}}\", \"cantidad\": 2}, {\"productoId\": \"{{producto2Id}}\", \"cantidad\": 1}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400',function(){pm.response.to.have.status(400);});",
+                  "pm.test('Respuesta JSON',function(){pm.response.to.be.json;});",
+                  "pm.test('Objeto JSON',function(){pm.expect(pm.response.json()).to.be.an('object');});",
+                  "pm.expect(pm.response.json().errors).to.be.an('array');",
+                  "pm.test('Location al crear',function(){pm.response.to.have.header('Location');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "23a. Combinar estado y rango de fechas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/pedidos?estado=PENDIENTE&desde=2026-11-05&hasta=2026-11-05&page=0&size=50",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pedidos?estado=PENDIENTE&desde=2026-11-05&hasta=2026-11-05&page=0&size=50"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});",
+                  "const j=pm.response.json();",
+                  "pm.expect(j.content.every(x=>x.estado==='PENDIENTE'&&x.fechaCreacion.startsWith('2026-11-05'))).to.eql(true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "21b. Cantidad cero 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/pedidos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pedidos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nombreCliente\": \"Postman Runner\", \"contacto\": \"3000000000\", \"modalidad\": \"LOCAL\", \"items\": [{\"productoId\": \"{{producto1Id}}\", \"cantidad\": 0}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400',function(){pm.response.to.have.status(400);});",
+                  "pm.test('Respuesta JSON',function(){pm.response.to.be.json;});",
+                  "pm.test('Objeto JSON',function(){pm.expect(pm.response.json()).to.be.an('object');});",
+                  "pm.test('Location al crear',function(){pm.response.to.have.header('Location');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "22a. DELIVERY sin dirección 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/pedidos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pedidos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nombreCliente\": \"Postman Runner\", \"contacto\": \"3000000000\", \"modalidad\": \"DELIVERY\", \"items\": [{\"productoId\": \"{{producto1Id}}\", \"cantidad\": 2}, {\"productoId\": \"{{producto2Id}}\", \"cantidad\": 1}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400',function(){pm.response.to.have.status(400);});",
+                  "pm.test('Respuesta JSON',function(){pm.response.to.be.json;});",
+                  "pm.test('Objeto JSON',function(){pm.expect(pm.response.json()).to.be.an('object');});",
+                  "pm.test('Location al crear',function(){pm.response.to.have.header('Location');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "22b. LOCAL sin dirección 201",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/pedidos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pedidos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nombreCliente\": \"Postman Runner\", \"contacto\": \"3000000000\", \"modalidad\": \"LOCAL\", \"items\": [{\"productoId\": \"{{producto1Id}}\", \"cantidad\": 2}, {\"productoId\": \"{{producto2Id}}\", \"cantidad\": 1}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',function(){pm.response.to.have.status(201);});",
+                  "pm.test('Respuesta JSON',function(){pm.response.to.be.json;});",
+                  "pm.test('Objeto JSON',function(){pm.expect(pm.response.json()).to.be.an('object');});",
+                  "const x=pm.response.json();pm.expect(x.id).to.exist;pm.collectionVariables.set('pedidoLocalId',x.id);",
+                  "pm.test('Location al crear',function(){pm.response.to.have.header('Location');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "23a. Filtrar pedidos PENDIENTE",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/pedidos?estado=PENDIENTE&page=0&size=50",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pedidos?estado=PENDIENTE&page=0&size=50"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});",
+                  "pm.test('Respuesta JSON',function(){pm.response.to.be.json;});",
+                  "pm.test('Objeto JSON',function(){pm.expect(pm.response.json()).to.be.an('object');});",
+                  "pm.expect(pm.response.json().content.every(x=>x.estado==='PENDIENTE')).to.eql(true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "23b. GET detalle con items",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/pedidos/{{pedidoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pedidos",
+                "{{pedidoId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});",
+                  "pm.test('Respuesta JSON',function(){pm.response.to.be.json;});",
+                  "pm.test('Objeto JSON',function(){pm.expect(pm.response.json()).to.be.an('object');});",
+                  "pm.expect(pm.response.json().items).to.be.an('array').that.is.not.empty;"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "24a. Confirmar",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/pedidos/{{pedidoId}}/estado",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pedidos",
+                "{{pedidoId}}",
+                "estado"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"estado\": \"CONFIRMADO\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});",
+                  "pm.test('Respuesta JSON',function(){pm.response.to.be.json;});",
+                  "pm.test('Objeto JSON',function(){pm.expect(pm.response.json()).to.be.an('object');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "24b. Preparación",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/pedidos/{{pedidoId}}/estado",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pedidos",
+                "{{pedidoId}}",
+                "estado"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"estado\": \"EN_PREPARACION\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});",
+                  "pm.test('Respuesta JSON',function(){pm.response.to.be.json;});",
+                  "pm.test('Objeto JSON',function(){pm.expect(pm.response.json()).to.be.an('object');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "24c. Listo",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/pedidos/{{pedidoId}}/estado",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pedidos",
+                "{{pedidoId}}",
+                "estado"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"estado\": \"LISTO\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});",
+                  "pm.test('Respuesta JSON',function(){pm.response.to.be.json;});",
+                  "pm.test('Objeto JSON',function(){pm.expect(pm.response.json()).to.be.an('object');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "24d. Entregado",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/pedidos/{{pedidoId}}/estado",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pedidos",
+                "{{pedidoId}}",
+                "estado"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"estado\": \"ENTREGADO\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});",
+                  "pm.test('Respuesta JSON',function(){pm.response.to.be.json;});",
+                  "pm.test('Objeto JSON',function(){pm.expect(pm.response.json()).to.be.an('object');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "25. Transición inválida 409",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/pedidos/{{pedidoId}}/estado",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pedidos",
+                "{{pedidoId}}",
+                "estado"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"estado\": \"PENDIENTE\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409',function(){pm.response.to.have.status(409);});",
+                  "pm.test('Respuesta JSON',function(){pm.response.to.be.json;});",
+                  "pm.test('Objeto JSON',function(){pm.expect(pm.response.json()).to.be.an('object');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "26a. Cancelar pedido pendiente; repone stock",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/pedidos/{{pedidoLocalId}}/estado",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pedidos",
+                "{{pedidoLocalId}}",
+                "estado"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"estado\": \"CANCELADO\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});",
+                  "pm.test('Respuesta JSON',function(){pm.response.to.be.json;});",
+                  "pm.test('Objeto JSON',function(){pm.expect(pm.response.json()).to.be.an('object');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "26b. Cancelar entregado 409",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/pedidos/{{pedidoId}}/estado",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pedidos",
+                "{{pedidoId}}",
+                "estado"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"estado\": \"CANCELADO\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409',function(){pm.response.to.have.status(409);});",
+                  "pm.test('Respuesta JSON',function(){pm.response.to.be.json;});",
+                  "pm.test('Objeto JSON',function(){pm.expect(pm.response.json()).to.be.an('object');});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Casos de error y seguridad",
+      "item": [
+        {
+          "name": "10a. Cajero lee productos activos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/productos?page=0&size=50",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "productos?page=0&size=50"
+              ]
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{cajeroUser}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{cajeroPassword}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});",
+                  "pm.test('Respuesta JSON',function(){pm.response.to.be.json;});",
+                  "pm.test('Objeto JSON',function(){pm.expect(pm.response.json()).to.be.an('object');});",
+                  "pm.expect(pm.response.json().content.every(x=>x.activo)).to.eql(true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "10b. Cajero POST productos 403",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/productos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "productos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"codigo\": \"DENIED\", \"nombre\": \"Denied\", \"precio\": 1, \"activo\": true}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{cajeroUser}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{cajeroPassword}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403',function(){pm.response.to.have.status(403);});",
+                  "pm.test('Respuesta JSON',function(){pm.response.to.be.json;});",
+                  "pm.test('Objeto JSON',function(){pm.expect(pm.response.json()).to.be.an('object');});",
+                  "pm.test('Location al crear',function(){pm.response.to.have.header('Location');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "10c. Cajero PUT productos 403",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/productos/{{nuevoProductoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "productos",
+                "{{nuevoProductoId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"codigo\": \"DENIED\", \"nombre\": \"Denied\", \"precio\": 1, \"activo\": true}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{cajeroUser}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{cajeroPassword}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403',function(){pm.response.to.have.status(403);});",
+                  "pm.test('Respuesta JSON',function(){pm.response.to.be.json;});",
+                  "pm.test('Objeto JSON',function(){pm.expect(pm.response.json()).to.be.an('object');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "10d. Cajero PATCH productos 403",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/productos/{{nuevoProductoId}}/estado",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "productos",
+                "{{nuevoProductoId}}",
+                "estado"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"activo\": false}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{cajeroUser}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{cajeroPassword}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403',function(){pm.response.to.have.status(403);});",
+                  "pm.test('Respuesta JSON',function(){pm.response.to.be.json;});",
+                  "pm.test('Objeto JSON',function(){pm.expect(pm.response.json()).to.be.an('object');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "11. Empresa 2 aislada de producto empresa 1 404",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/productos/{{producto1Id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "productos",
+                "{{producto1Id}}"
+              ]
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin2User}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin2Password}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404',function(){pm.response.to.have.status(404);});",
+                  "pm.test('Respuesta JSON',function(){pm.response.to.be.json;});",
+                  "pm.test('Objeto JSON',function(){pm.expect(pm.response.json()).to.be.an('object');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "16a. Cajero lee insumos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/insumos?page=0&size=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "insumos?page=0&size=20"
+              ]
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{cajeroUser}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{cajeroPassword}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});",
+                  "pm.test('Respuesta JSON',function(){pm.response.to.be.json;});",
+                  "pm.test('Objeto JSON',function(){pm.expect(pm.response.json()).to.be.an('object');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "16b. CAJERO no crea insumos 403",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"codigo\":\"NO\",\"nombre\":\"No\",\"unidadMedida\":\"kg\",\"stockActual\":1,\"stockMinimo\":0}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/insumos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "insumos"
+              ]
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{cajeroUser}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{cajeroPassword}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403',function(){pm.response.to.have.status(403);});pm.test('JSON error',function(){pm.response.to.be.json;});",
+                  "pm.test('Location al crear',function(){pm.response.to.have.header('Location');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "16c. CAJERO no edita insumos 403",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"codigo\":\"{{insumoCodigo}}\",\"nombre\":\"No\",\"unidadMedida\":\"kg\",\"stockActual\":10,\"stockMinimo\":2,\"activo\":true}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/insumos/{{insumoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "insumos",
+                "{{insumoId}}"
+              ]
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{cajeroUser}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{cajeroPassword}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403',function(){pm.response.to.have.status(403);});pm.test('JSON error',function(){pm.response.to.be.json;});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "16b. Cajero movimiento 403",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/insumos/{{insumoId}}/movimientos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "insumos",
+                "{{insumoId}}",
+                "movimientos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"tipo\": \"ENTRADA\", \"cantidad\": 1, \"motivo\": \"No autorizado\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{cajeroUser}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{cajeroPassword}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403',function(){pm.response.to.have.status(403);});",
+                  "pm.test('Respuesta JSON',function(){pm.response.to.be.json;});",
+                  "pm.test('Objeto JSON',function(){pm.expect(pm.response.json()).to.be.an('object');});",
+                  "pm.test('Location al crear',function(){pm.response.to.have.header('Location');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "27a. Crear pedido para prueba cajero",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/pedidos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pedidos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nombreCliente\": \"Postman Runner\", \"contacto\": \"3000000000\", \"modalidad\": \"LOCAL\", \"items\": [{\"productoId\": \"{{producto3Id}}\", \"cantidad\": 1}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',function(){pm.response.to.have.status(201);});",
+                  "pm.test('Respuesta JSON',function(){pm.response.to.be.json;});",
+                  "pm.test('Objeto JSON',function(){pm.expect(pm.response.json()).to.be.an('object');});",
+                  "const x=pm.response.json();pm.expect(x.id).to.exist;pm.collectionVariables.set('pedidoCajeroId',x.id);",
+                  "pm.test('Location al crear',function(){pm.response.to.have.header('Location');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "27b. Cajero confirma",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/pedidos/{{pedidoCajeroId}}/estado",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pedidos",
+                "{{pedidoCajeroId}}",
+                "estado"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"estado\": \"CONFIRMADO\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{cajeroUser}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{cajeroPassword}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});",
+                  "pm.test('Respuesta JSON',function(){pm.response.to.be.json;});",
+                  "pm.test('Objeto JSON',function(){pm.expect(pm.response.json()).to.be.an('object');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "27c. Cajero cancelar confirmado 403",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/pedidos/{{pedidoCajeroId}}/estado",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pedidos",
+                "{{pedidoCajeroId}}",
+                "estado"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"estado\": \"CANCELADO\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{cajeroUser}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{cajeroPassword}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403',function(){pm.response.to.have.status(403);});",
+                  "pm.test('Respuesta JSON',function(){pm.response.to.be.json;});",
+                  "pm.test('Objeto JSON',function(){pm.expect(pm.response.json()).to.be.an('object');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "27d. ADMIN limpia pedido de prueba",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"estado\":\"CANCELADO\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/pedidos/{{pedidoCajeroId}}/estado",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pedidos",
+                "{{pedidoCajeroId}}",
+                "estado"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "28. Empresa 2 aislada de pedido empresa 1 404",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/pedidos/{{pedidoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pedidos",
+                "{{pedidoId}}"
+              ]
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin2User}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin2Password}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404',function(){pm.response.to.have.status(404);});",
+                  "pm.test('Respuesta JSON',function(){pm.response.to.be.json;});",
+                  "pm.test('Objeto JSON',function(){pm.expect(pm.response.json()).to.be.an('object');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Error ID no numérico 400",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/productos/no-numerico",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "productos",
+                "no-numerico"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400',function(){pm.response.to.have.status(400);});",
+                  "pm.test('Respuesta JSON',function(){pm.response.to.be.json;});",
+                  "pm.test('Objeto JSON',function(){pm.expect(pm.response.json()).to.be.an('object');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Error enum estado 400",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/pedidos/{{pedidoId}}/estado",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pedidos",
+                "{{pedidoId}}",
+                "estado"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"estado\": \"NO_EXISTE\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400',function(){pm.response.to.have.status(400);});",
+                  "pm.test('Respuesta JSON',function(){pm.response.to.be.json;});",
+                  "pm.test('Objeto JSON',function(){pm.expect(pm.response.json()).to.be.an('object');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Error JSON mal formado 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/productos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "productos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"codigo\":",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400',function(){pm.response.to.have.status(400);});",
+                  "pm.test('Respuesta JSON',function(){pm.response.to.be.json;});",
+                  "pm.test('Objeto JSON',function(){pm.expect(pm.response.json()).to.be.an('object');});",
+                  "pm.test('Location al crear',function(){pm.response.to.have.header('Location');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Error Content-Type 415",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/plain"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/productos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "productos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"codigo\": \"X\", \"nombre\": \"X\", \"precio\": 1, \"activo\": true}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 415',function(){pm.response.to.have.status(415);});",
+                  "pm.test('Respuesta JSON',function(){pm.response.to.be.json;});",
+                  "pm.test('Objeto JSON',function(){pm.expect(pm.response.json()).to.be.an('object');});",
+                  "pm.test('Location al crear',function(){pm.response.to.have.header('Location');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Error método DELETE no soportado 405",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/productos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "productos"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 405',function(){pm.response.to.have.status(405);});",
+                  "pm.test('Respuesta JSON',function(){pm.response.to.be.json;});",
+                  "pm.test('Objeto JSON',function(){pm.expect(pm.response.json()).to.be.an('object');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Error credenciales incorrectas 401",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminUser}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{badPassword}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 401',function(){pm.response.to.have.status(401);});",
+                  "pm.test('Respuesta JSON',function(){pm.response.to.be.json;});",
+                  "pm.test('Objeto JSON',function(){pm.expect(pm.response.json()).to.be.an('object');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Persistencia de producto creado en la ejecución",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/productos/{{nuevoProductoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "productos",
+                "{{nuevoProductoId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});",
+                  "pm.test('Respuesta JSON',function(){pm.response.to.be.json;});",
+                  "pm.test('Objeto JSON',function(){pm.expect(pm.response.json()).to.be.an('object');});",
+                  "pm.expect(pm.response.json().nombre).to.eql('Producto Postman Editado');"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

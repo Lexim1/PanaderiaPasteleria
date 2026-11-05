@@ -1,0 +1,1 @@
+package com.panaderia.repository;import com.panaderia.domain.MovimientoInsumo;import java.util.*;import org.springframework.data.jpa.repository.JpaRepository;public interface MovimientoInsumoRepository extends JpaRepository<MovimientoInsumo,Long>{List<MovimientoInsumo> findByInsumo_Empresa_IdAndInsumo_IdOrderByFechaDesc(Long empresaId,Long insumoId);}

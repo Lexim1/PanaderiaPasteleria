@@ -1,0 +1,1 @@
+package com.panaderia.dto; import jakarta.validation.constraints.*; import java.math.BigDecimal; import com.panaderia.domain.MovimientoInsumo; public record MovimientoDto(@NotNull MovimientoInsumo.Tipo tipo,@NotNull @Positive BigDecimal cantidad,@NotBlank String motivo){}
