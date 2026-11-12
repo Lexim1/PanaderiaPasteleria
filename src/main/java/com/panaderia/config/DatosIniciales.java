@@ -1,6 +1,6 @@
 package com.panaderia.config;
 import com.panaderia.domain.*;import com.panaderia.repository.*;import org.springframework.boot.CommandLineRunner;import org.springframework.context.annotation.*;import org.springframework.security.crypto.password.PasswordEncoder;import java.math.BigDecimal;
-@Configuration public class DatosIniciales{
+@Configuration @org.springframework.boot.autoconfigure.condition.ConditionalOnProperty(name="app.demo-data",havingValue="true") public class DatosIniciales{
  @Bean CommandLineRunner iniciar(EmpresaRepository empresas,UsuarioRepository usuarios,ProductoRepository productos,InsumoRepository insumos,PasswordEncoder encoder){return args->{
  String[] nombres={"Pan francés","Pan integral","Croissant","Empanada","Torta de chocolate","Torta de vainilla","Alfajor","Galletas","Brownie","Café","Jugo de naranja","Pan de queso"};
  for(int n=1;n<=2;n++){final int numeroEmpresa=n;String ruc="2010000000"+n;Empresa e=empresas.findAll().stream().filter(x->x.getRuc().equals(ruc)).findFirst().orElseGet(()->{Empresa x=new Empresa();x.setRuc(ruc);x.setRazonSocial("Panadería Demo "+numeroEmpresa);x.setEstado(true);return empresas.save(x);});

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="csrf" th:content="${_csrf.token}"><meta name="csrf-header" th:content="${_csrf.headerName}">
+    <title>Gestión de panadería</title>
+    <link rel="stylesheet" href="/css/gestion.css"><link rel="stylesheet" href="/css/panel.css">
+    <script defer src="/js/gestion.js"></script>
+</head>
+<body class="panel-layout" th:attr="data-rol=${rol}">
+<aside th:replace="~{fragmentos/panel :: menu}"></aside>
+<main class="panel-contenido">
+    <h1>Operaciones del negocio</h1>
+    <details id="otros-modulos"><summary>Más operaciones</summary><nav id="modulos" aria-label="Otras operaciones"></nav></details>
+    <div id="mensaje" role="status" aria-live="polite"></div>
+    <section>
+        <h2 id="titulo"></h2>
+        <div class="toolbar"><label>Buscar por nombre, documento o ID <input id="buscar" type="search"></label>
+            <button id="actualizar" disabled>Actualizar lista</button><button id="nuevo" hidden>Nuevo registro</button></div>
+        <div class="scroll"><table><thead id="cabecera"></thead><tbody id="registros"></tbody></table></div>
+    </section>
+    <section id="editor" hidden>
+        <h2 id="titulo-formulario"></h2><p id="ayuda"></p>
+        <form id="formulario"><div id="campos" class="grid"></div>
+            <button type="submit">Guardar operación</button><button type="button" id="cancelar">Cancelar</button>
+        </form>
+    </section>
+    <section id="detalle" hidden>
+        <h2>Registro seleccionado</h2><div id="acciones" class="toolbar"></div><dl id="resumen"></dl>
+        <details><summary>Detalle del registro</summary><pre id="json"></pre></details>
+    </section>
+</main>
+</body>
+</html>

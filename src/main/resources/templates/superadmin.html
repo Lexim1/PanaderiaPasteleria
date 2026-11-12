@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="csrf" th:content="${_csrf.token}">
+  <meta name="csrf-header" th:content="${_csrf.headerName}">
+  <title>Plataforma · Administración global</title>
+  <link rel="stylesheet" href="/css/tema.css">
+  <script defer src="/js/superadmin.js"></script>
+</head>
+<body>
+<header>
+  <strong>Plataforma de panaderías y pastelerías</strong>
+  <span>Administración global · <span th:text="${usuario}"></span></span>
+  <form method="post" th:action="@{/logout}"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><button class="secundario pequeno" type="submit">Salir</button></form>
+</header>
+<main>
+  <h1>Administración global</h1>
+  <p class="nota">Registra empresas, crea a su administrador inicial, habilita módulos y controla el ciclo de vida del servicio. Esta cuenta no ve ni modifica los datos operativos de las empresas.</p>
+  <nav class="tabs" id="pestanas" aria-label="Secciones"></nav>
+  <div id="mensaje" class="mensaje" role="status" aria-live="polite"></div>
+  <div id="contenido"></div>
+</main>
+</body>
+</html>

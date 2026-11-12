@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="csrf" th:content="${_csrf.token}"><meta name="csrf-header" th:content="${_csrf.headerName}">
+  <title>Taller de producción · Panadería</title>
+  <link rel="stylesheet" th:href="@{/css/tema.css}"><link rel="stylesheet" th:href="@{/css/panel.css}">
+  <script defer th:src="@{/js/panel-api.js}"></script><script defer th:src="@{/js/taller.js}"></script>
+</head>
+<body class="panel-layout" th:attr="data-rol=${navegacion.rol.name()}">
+<aside th:replace="~{fragmentos/panel :: menu}"></aside>
+<main class="panel-contenido">
+    <div class="panel-titulo"><div><h1>Taller de producción</h1><p th:text="${navegacion.perfil}"></p></div>
+        <div class="fila-acciones"><a th:href="@{/gestion(modulo=recetas)}">Consultar recetas</a>
+            <button id="ver-planes" type="button" hidden>Planificar producción</button></div></div>
+    <div id="aviso" class="mensaje" role="status" aria-live="polite"></div>
+    <div class="indicadores" id="indicadores-taller"></div>
+    <section>
+        <div class="panel-titulo"><h2>Órdenes de producción</h2>
+            <label>Estado<select id="estado-filtro">
+                <option value="">Todos</option><option value="PENDIENTE">Pendiente</option><option value="EN_PROCESO">En proceso</option>
+                <option value="PAUSADA">Pausada</option><option value="INCIDENCIA">Incidencia</option>
+                <option value="FINALIZADA">Finalizada</option><option value="CANCELADA">Cancelada</option>
+            </select></label>
+        </div>
+        <div class="scroll"><table class="detalle-lista"><thead><tr><th>Orden</th><th>Producto</th><th>Fecha</th><th>Unidades</th><th>Responsable</th><th>Estado</th><th>Operar</th></tr></thead>
+            <tbody id="ordenes"></tbody></table></div>
+    </section>
+    <section id="planes" hidden>
+        <div class="panel-titulo"><h2>Planes por fecha y turno</h2><button id="nuevo-plan" type="button">Nuevo plan</button></div>
+        <div class="scroll"><table class="detalle-lista"><thead><tr><th>Plan</th><th>Fecha</th><th>Sucursal y turno</th><th>Líneas</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="lista-planes"></tbody></table></div>
+    </section>
+    <dialog id="dialogo-orden">
+        <h2 id="orden-titulo"></h2>
+        <div id="aviso-orden" class="mensaje" role="status"></div>
+        <div id="detalle-orden"></div>
+        <form id="avanzar" hidden>
+            <label>Estado siguiente<select id="nuevo-estado" required></select></label>
+            <label>Observaciones<textarea id="observacion-avance" rows="2" maxlength="2000"></textarea></label>
+            <button type="submit">Registrar avance</button>
+        </form>
+        <form id="finalizar" hidden>
+            <h3>Resultado de la tanda</h3>
+            <div class="grid">
+                <label>Unidades conformes<input id="conformes" type="number" min="0" step="1" required></label>
+                <label>Unidades defectuosas<input id="defectuosas" type="number" min="0" step="1" required></label>
+            </div>
+            <label>Observaciones<textarea id="observacion-resultado" rows="2" maxlength="2000"></textarea></label>
+            <button type="submit">Finalizar y registrar existencias</button>
+        </form>
+        <button class="secundario" type="button" data-cerrar="dialogo-orden">Cerrar</button>
+    </dialog>
+    <dialog id="dialogo-plan" class="dialogo-ancho">
+        <form id="form-plan">
+            <h2 id="titulo-plan"></h2><div id="aviso-plan" class="mensaje" role="status"></div>
+            <div class="grid">
+                <label>Fecha<input id="fecha-plan" type="date" required></label>
+                <label>Sucursal<select id="sucursal-plan" required></select></label>
+                <label>Turno<select id="turno-plan" required></select></label>
+                <label>Almacén de insumos<select id="origen-plan" required></select></label>
+                <label>Almacén de producto terminado<select id="destino-plan" required></select></label>
+            </div>
+            <div class="fila-acciones"><button type="button" id="demanda" class="secundario">Consultar demanda</button><button id="agregar-linea" type="button" class="secundario">Agregar producto</button></div>
+            <div id="demanda-detalle"></div>
+            <div id="lineas"></div>
+            <div id="revision-plan"></div>
+            <div class="fila-acciones"><button class="secundario" type="button" data-cerrar="dialogo-plan">Cancelar</button>
+                <button type="button" class="secundario" id="validar-plan">Validar capacidad e insumos</button><button type="submit">Guardar borrador</button></div>
+        </form>
+    </dialog></main>
+</body>
+</html>

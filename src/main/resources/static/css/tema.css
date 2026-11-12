@@ -1,0 +1,72 @@
+/* Tema único de la aplicación: azul y blanco. Lo usan las páginas propias (gestión, plataforma, cuenta, recuperación)
+   y, por la sección final, las páginas con Bootstrap (panel, productos, insumos, pedidos, login). */
+:root {
+  --azul: #0d47a1; --azul-medio: #1565c0; --azul-claro: #e8f1fc; --azul-borde: #90b8ea;
+  --borde: #c9d9ee; --texto: #16243a; --fondo: #f5f9ff; --ok: #1b7f3b; --error: #b3261e; --aviso: #8a5a00;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--texto); background: var(--fondo);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fondo); }
+header, .barra { background: var(--azul); color: #fff; padding: 14px 4%; display: flex; gap: 22px; align-items: center; flex-wrap: wrap; }
+header a, .barra a { color: #fff; text-decoration: none; opacity: .92; }
+header a:hover, .barra a:hover { text-decoration: underline; opacity: 1; }
+header strong, .barra strong { font-size: 17px; }
+header form, .barra form { margin: 0 0 0 auto; }
+main { max-width: 1280px; margin: auto; padding: 26px; }
+h1 { font-size: 26px; color: var(--azul); margin-top: 8px; }
+h2 { font-size: 20px; color: var(--azul); }
+h3 { font-size: 16px; color: var(--azul-medio); margin-bottom: 6px; }
+nav, .toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin: 16px 0; align-items: end; }
+
+button, .boton { background: var(--azul-medio); color: #fff; border: 0; border-radius: 6px; padding: 10px 15px; cursor: pointer; font: inherit; text-decoration: none; display: inline-block; }
+button:hover, .boton:hover { background: var(--azul); }
+button:disabled { opacity: .5; cursor: wait; }
+button.selected { background: var(--azul); outline: 3px solid var(--azul-borde); }
+button.secundario { background: #fff; color: var(--azul-medio); border: 1px solid var(--azul-medio); }
+button.secundario:hover { background: var(--azul-claro); }
+button.peligro { background: var(--error); }
+button.pequeno { padding: 6px 10px; font-size: 13px; }
+
+section, .tarjeta { background: #fff; border: 1px solid var(--borde); padding: 22px; border-radius: 10px; margin: 18px 0; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; }
+label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+input, select, textarea { font: inherit; border: 1px solid #a9bfdc; padding: 10px; border-radius: 5px; max-width: 100%; background: #fff; color: var(--texto); }
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--azul-borde); border-color: var(--azul-medio); }
+input[type=checkbox] { align-self: start; width: 18px; height: 18px; }
+.full { grid-column: 1 / -1; }
+.linea { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; margin: 12px 0; }
+.linea label { flex: 1; min-width: 160px; }
+form > button { margin: 20px 10px 0 0; }
+fieldset { border: 1px solid var(--borde); border-radius: 8px; }
+
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; border-bottom: 1px solid #dbe6f5; padding: 11px 12px; white-space: nowrap; }
+th { background: var(--azul-claro); color: var(--azul); }
+tr:hover td { background: #f7faff; }
+.scroll { overflow-x: auto; }
+
+#mensaje:not(:empty), .mensaje:not(:empty) { padding: 16px; border: 1px solid var(--azul-borde); background: var(--azul-claro); white-space: pre-wrap; border-radius: 8px; margin: 12px 0; }
+.mensaje.error { border-color: var(--error); background: #fdeceb; color: var(--error); }
+.clave-temporal { font-family: Consolas, monospace; font-size: 18px; background: #fff8e1; border: 2px dashed #e0a800; padding: 10px 14px; border-radius: 6px; display: inline-block; margin: 6px 0; user-select: all; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #f0f5fc; padding: 14px; border-radius: 6px; max-height: 420px; overflow: auto; }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 18px; }
+dt { font-weight: 600; color: var(--azul); }
+dd { margin: 0; }
+.nota, small { color: #4a5f7d; font-size: 13px; }
+.insignia { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--azul-claro); color: var(--azul); border: 1px solid var(--azul-borde); }
+.insignia.ACTIVA, .insignia.OK, .insignia.EXITOSO { background: #e6f4ea; color: var(--ok); border-color: #9bd1ac; }
+.insignia.SUSPENDIDA, .insignia.SOLICITUD_DE_BAJA, .insignia.PENDIENTE { background: #fff4d6; color: var(--aviso); border-color: #e7c56c; }
+.insignia.DESACTIVADA, .insignia.ARCHIVADA, .insignia.FALLIDO { background: #fdeceb; color: var(--error); border-color: #e8a7a2; }
+.tabs button { background: #fff; color: var(--azul-medio); border: 1px solid var(--azul-medio); }
+.tabs button.selected { background: var(--azul); color: #fff; }
+.centrada { max-width: 460px; margin: 48px auto; }
+
+/* ---- Páginas con Bootstrap: mismo azul y blanco ---- */
+body.bg-light { background: var(--fondo) !important; }
+.navbar.bg-dark { background-color: var(--azul) !important; }
+.btn-primary { --bs-btn-bg: #1565c0; --bs-btn-border-color: #1565c0; --bs-btn-hover-bg: #0d47a1; --bs-btn-hover-border-color: #0d47a1; --bs-btn-active-bg: #0d47a1; --bs-btn-active-border-color: #0d47a1; }
+.btn-outline-primary { --bs-btn-color: #1565c0; --bs-btn-border-color: #1565c0; --bs-btn-hover-bg: #1565c0; --bs-btn-hover-border-color: #1565c0; }
+.card { border-color: var(--borde) !important; }
+.table > thead { background: var(--azul-claro); }
+.container h1, .container h2 { color: var(--azul); }
+.text-bg-dark, .bg-dark { background-color: var(--azul) !important; }

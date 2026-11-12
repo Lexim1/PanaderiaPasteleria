@@ -1,0 +1,2167 @@
+﻿{
+    "item":  [
+                 {
+                     "description":  "Alta de empresas y administrador inicial, módulos. Ejecutar en orden.",
+                     "name":  "01 · Plataforma (SUPERADMIN)",
+                     "item":  [
+                                  {
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{baseUrl}}/api/auth/me",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "auth":  {
+                                                                   "basic":  [
+                                                                                 {
+                                                                                     "key":  "username",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{superUser}}"
+                                                                                 },
+                                                                                 {
+                                                                                     "key":  "password",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{superPassword}}"
+                                                                                 }
+                                                                             ],
+                                                                   "type":  "basic"
+                                                               }
+                                                  },
+                                      "name":  "Quién soy",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027SUPERADMIN autenticado\u0027, () =\u003e pm.response.to.have.status(200));",
+                                                                                    "pm.test(\u0027rol SUPERADMIN\u0027, () =\u003e pm.expect(pm.response.json().rol).to.eql(\u0027SUPERADMIN\u0027));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\r\n    \"administrador\":  {\r\n                          \"username\":  \"{{adminUser}}\",\r\n                          \"nombres\":  \"Rosa\",\r\n                          \"apellidos\":  \"Quispe\",\r\n                          \"correo\":  \"{{correo}}\"\r\n                      },\r\n    \"nombreComercial\":  \"Pan {{ruc}}\",\r\n    \"razonSocial\":  \"Panadería {{ruc}} SAC\",\r\n    \"ruc\":  \"{{ruc}}\"\r\n}",
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "POST",
+                                                      "url":  "{{baseUrl}}/api/superadmin/empresas",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "auth":  {
+                                                                   "basic":  [
+                                                                                 {
+                                                                                     "key":  "username",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{superUser}}"
+                                                                                 },
+                                                                                 {
+                                                                                     "key":  "password",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{superPassword}}"
+                                                                                 }
+                                                                             ],
+                                                                   "type":  "basic"
+                                                               }
+                                                  },
+                                      "name":  "Registrar empresa + administrador inicial",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "const t = Date.now().toString();",
+                                                                                    "pm.environment.set(\u0027ruc\u0027, \u00273\u0027 + t.slice(-10));",
+                                                                                    "pm.environment.set(\u0027adminUser\u0027, \u0027admin.\u0027 + t.slice(-8));",
+                                                                                    "pm.environment.set(\u0027correo\u0027, \u0027admin.\u0027 + t.slice(-8) + \u0027@ejemplo.pe\u0027);",
+                                                                                    "pm.environment.set(\u0027adminPass\u0027, \u0027Nueva-Clave-2026\u0027);"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "prerequest"
+                                                    },
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Empresa creada\u0027, () =\u003e pm.response.to.have.status(201));",
+                                                                                    "const j = pm.response.json();",
+                                                                                    "pm.environment.set(\u0027empresaId\u0027, j.id);",
+                                                                                    "pm.environment.set(\u0027adminTemp\u0027, j.administrador.claveTemporal);",
+                                                                                    "pm.test(\u0027clave temporal entregada una vez\u0027, () =\u003e pm.expect(j.administrador.claveTemporal).to.be.a(\u0027string\u0027));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\r\n    \"ruc\":  \"{{ruc}}\",\r\n    \"razonSocial\":  \"Otra\"\r\n}",
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "POST",
+                                                      "url":  "{{baseUrl}}/api/superadmin/empresas",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "auth":  {
+                                                                   "basic":  [
+                                                                                 {
+                                                                                     "key":  "username",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{superUser}}"
+                                                                                 },
+                                                                                 {
+                                                                                     "key":  "password",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{superPassword}}"
+                                                                                 }
+                                                                             ],
+                                                                   "type":  "basic"
+                                                               }
+                                                  },
+                                      "name":  "RUC duplicado (409)",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027RUC duplicado rechazado\u0027, () =\u003e pm.response.to.have.status(409));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\r\n    \"ruc\":  \"12\",\r\n    \"razonSocial\":  \"X\"\r\n}",
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "POST",
+                                                      "url":  "{{baseUrl}}/api/superadmin/empresas",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "auth":  {
+                                                                   "basic":  [
+                                                                                 {
+                                                                                     "key":  "username",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{superUser}}"
+                                                                                 },
+                                                                                 {
+                                                                                     "key":  "password",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{superPassword}}"
+                                                                                 }
+                                                                             ],
+                                                                   "type":  "basic"
+                                                               }
+                                                  },
+                                      "name":  "RUC inválido (400)",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027RUC inválido rechazado\u0027, () =\u003e pm.response.to.have.status(400));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{baseUrl}}/api/superadmin/empresas?q={{ruc}}",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "auth":  {
+                                                                   "basic":  [
+                                                                                 {
+                                                                                     "key":  "username",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{superUser}}"
+                                                                                 },
+                                                                                 {
+                                                                                     "key":  "password",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{superPassword}}"
+                                                                                 }
+                                                                             ],
+                                                                   "type":  "basic"
+                                                               }
+                                                  },
+                                      "name":  "Listar empresas por RUC",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027OK\u0027, () =\u003e pm.response.to.have.status(200));",
+                                                                                    "pm.test(\u0027una coincidencia\u0027, () =\u003e pm.expect(pm.response.json().length).to.eql(1));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{baseUrl}}/api/superadmin/empresas/{{empresaId}}",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "auth":  {
+                                                                   "basic":  [
+                                                                                 {
+                                                                                     "key":  "username",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{superUser}}"
+                                                                                 },
+                                                                                 {
+                                                                                     "key":  "password",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{superPassword}}"
+                                                                                 }
+                                                                             ],
+                                                                   "type":  "basic"
+                                                               }
+                                                  },
+                                      "name":  "Detalle de empresa",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027OK\u0027, () =\u003e pm.response.to.have.status(200));",
+                                                                                    "pm.test(\u002720 módulos\u0027, () =\u003e pm.expect(pm.response.json().modulos.length).to.eql(20));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\r\n    \"razonSocial\":  \"Panadería {{ruc}} SAC\",\r\n    \"nombreComercial\":  \"Pan Dorado\"\r\n}",
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "PUT",
+                                                      "url":  "{{baseUrl}}/api/superadmin/empresas/{{empresaId}}",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "auth":  {
+                                                                   "basic":  [
+                                                                                 {
+                                                                                     "key":  "username",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{superUser}}"
+                                                                                 },
+                                                                                 {
+                                                                                     "key":  "password",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{superPassword}}"
+                                                                                 }
+                                                                             ],
+                                                                   "type":  "basic"
+                                                               }
+                                                  },
+                                      "name":  "Editar datos de empresa",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027OK\u0027, () =\u003e pm.response.to.have.status(200));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\r\n    \"modulos\":  {\r\n                    \"CLIENTES\":  false\r\n                }\r\n}",
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "PUT",
+                                                      "url":  "{{baseUrl}}/api/superadmin/empresas/{{empresaId}}/modulos",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "auth":  {
+                                                                   "basic":  [
+                                                                                 {
+                                                                                     "key":  "username",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{superUser}}"
+                                                                                 },
+                                                                                 {
+                                                                                     "key":  "password",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{superPassword}}"
+                                                                                 }
+                                                                             ],
+                                                                   "type":  "basic"
+                                                               }
+                                                  },
+                                      "name":  "Deshabilitar módulo CLIENTES",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027OK\u0027, () =\u003e pm.response.to.have.status(200));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\r\n    \"modulos\":  {\r\n                    \"USUARIOS\":  false\r\n                }\r\n}",
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "PUT",
+                                                      "url":  "{{baseUrl}}/api/superadmin/empresas/{{empresaId}}/modulos",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "auth":  {
+                                                                   "basic":  [
+                                                                                 {
+                                                                                     "key":  "username",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{superUser}}"
+                                                                                 },
+                                                                                 {
+                                                                                     "key":  "password",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{superPassword}}"
+                                                                                 }
+                                                                             ],
+                                                                   "type":  "basic"
+                                                               }
+                                                  },
+                                      "name":  "Módulo obligatorio no se deshabilita (409)",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Rechazado\u0027, () =\u003e pm.response.to.have.status(409));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\r\n    \"modulos\":  {\r\n                    \"TRIBUTACION\":  false\r\n                }\r\n}",
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "PUT",
+                                                      "url":  "{{baseUrl}}/api/superadmin/empresas/{{empresaId}}/modulos",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "auth":  {
+                                                                   "basic":  [
+                                                                                 {
+                                                                                     "key":  "username",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{superUser}}"
+                                                                                 },
+                                                                                 {
+                                                                                     "key":  "password",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{superPassword}}"
+                                                                                 }
+                                                                             ],
+                                                                   "type":  "basic"
+                                                               }
+                                                  },
+                                      "name":  "Dependencia: TRIBUTACION lo exige VENTAS (409)",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Rechazado\u0027, () =\u003e pm.response.to.have.status(409));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\r\n    \"modulos\":  {\r\n                    \"CLIENTES\":  true\r\n                }\r\n}",
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "PUT",
+                                                      "url":  "{{baseUrl}}/api/superadmin/empresas/{{empresaId}}/modulos",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "auth":  {
+                                                                   "basic":  [
+                                                                                 {
+                                                                                     "key":  "username",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{superUser}}"
+                                                                                 },
+                                                                                 {
+                                                                                     "key":  "password",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{superPassword}}"
+                                                                                 }
+                                                                             ],
+                                                                   "type":  "basic"
+                                                               }
+                                                  },
+                                      "name":  "Rehabilitar CLIENTES",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027OK\u0027, () =\u003e pm.response.to.have.status(200));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  }
+                              ]
+                 },
+                 {
+                     "description":  "Cambio de contraseña temporal y verificación del correo de recuperación.",
+                     "name":  "02 · Primer acceso del ADMIN",
+                     "item":  [
+                                  {
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{baseUrl}}/api/gestion/clientes",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "auth":  {
+                                                                   "basic":  [
+                                                                                 {
+                                                                                     "key":  "username",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{adminUser}}"
+                                                                                 },
+                                                                                 {
+                                                                                     "key":  "password",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{adminTemp}}"
+                                                                                 }
+                                                                             ],
+                                                                   "type":  "basic"
+                                                               }
+                                                  },
+                                      "name":  "Con clave temporal no opera (403)",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Bloqueado hasta cambiar clave\u0027, () =\u003e pm.response.to.have.status(403));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\r\n    \"actual\":  \"{{adminTemp}}\",\r\n    \"nueva\":  \"{{adminPass}}\"\r\n}",
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "POST",
+                                                      "url":  "{{baseUrl}}/api/gestion/clave",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "auth":  {
+                                                                   "basic":  [
+                                                                                 {
+                                                                                     "key":  "username",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{adminUser}}"
+                                                                                 },
+                                                                                 {
+                                                                                     "key":  "password",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{adminTemp}}"
+                                                                                 }
+                                                                             ],
+                                                                   "type":  "basic"
+                                                               }
+                                                  },
+                                      "name":  "Cambiar contraseña temporal",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Clave cambiada\u0027, () =\u003e pm.response.to.have.status(204));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{baseUrl}}/api/gestion/clientes",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "auth":  {
+                                                                   "basic":  [
+                                                                                 {
+                                                                                     "key":  "username",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{adminUser}}"
+                                                                                 },
+                                                                                 {
+                                                                                     "key":  "password",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{adminPass}}"
+                                                                                 }
+                                                                             ],
+                                                                   "type":  "basic"
+                                                               }
+                                                  },
+                                      "name":  "Sin correo verificado no opera (403)",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Bloqueado hasta verificar correo\u0027, () =\u003e pm.response.to.have.status(403));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\r\n    \"correo\":  \"{{correo}}\"\r\n}",
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "POST",
+                                                      "url":  "{{baseUrl}}/api/gestion/correo-recuperacion",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "auth":  {
+                                                                   "basic":  [
+                                                                                 {
+                                                                                     "key":  "username",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{adminUser}}"
+                                                                                 },
+                                                                                 {
+                                                                                     "key":  "password",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{adminPass}}"
+                                                                                 }
+                                                                             ],
+                                                                   "type":  "basic"
+                                                               }
+                                                  },
+                                      "name":  "Registrar correo de recuperación",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Código enviado\u0027, () =\u003e pm.response.to.have.status(200));",
+                                                                                    "const j = pm.response.json(); if (j.codigoDemo) pm.environment.set(\u0027codigo\u0027, j.codigoDemo);"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\r\n    \"codigo\":  \"000000\"\r\n}",
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "POST",
+                                                      "url":  "{{baseUrl}}/api/gestion/correo-recuperacion/verificar",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "auth":  {
+                                                                   "basic":  [
+                                                                                 {
+                                                                                     "key":  "username",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{adminUser}}"
+                                                                                 },
+                                                                                 {
+                                                                                     "key":  "password",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{adminPass}}"
+                                                                                 }
+                                                                             ],
+                                                                   "type":  "basic"
+                                                               }
+                                                  },
+                                      "name":  "Código incorrecto (409)",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Rechazado\u0027, () =\u003e pm.response.to.have.status(409));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\r\n    \"codigo\":  \"{{codigo}}\"\r\n}",
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "POST",
+                                                      "url":  "{{baseUrl}}/api/gestion/correo-recuperacion/verificar",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "auth":  {
+                                                                   "basic":  [
+                                                                                 {
+                                                                                     "key":  "username",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{adminUser}}"
+                                                                                 },
+                                                                                 {
+                                                                                     "key":  "password",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{adminPass}}"
+                                                                                 }
+                                                                             ],
+                                                                   "type":  "basic"
+                                                               }
+                                                  },
+                                      "name":  "Verificar correo",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Verificado\u0027, () =\u003e pm.response.to.have.status(200));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{baseUrl}}/api/gestion/clientes",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "auth":  {
+                                                                   "basic":  [
+                                                                                 {
+                                                                                     "key":  "username",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{adminUser}}"
+                                                                                 },
+                                                                                 {
+                                                                                     "key":  "password",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{adminPass}}"
+                                                                                 }
+                                                                             ],
+                                                                   "type":  "basic"
+                                                               }
+                                                  },
+                                      "name":  "Ya opera",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027OK\u0027, () =\u003e pm.response.to.have.status(200));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{baseUrl}}/api/gestion/asistente",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "auth":  {
+                                                                   "basic":  [
+                                                                                 {
+                                                                                     "key":  "username",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{adminUser}}"
+                                                                                 },
+                                                                                 {
+                                                                                     "key":  "password",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{adminPass}}"
+                                                                                 }
+                                                                             ],
+                                                                   "type":  "basic"
+                                                               }
+                                                  },
+                                      "name":  "Asistente de configuración",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027OK\u0027, () =\u003e pm.response.to.have.status(200));",
+                                                                                    "pm.test(\u0027hay pendientes\u0027, () =\u003e pm.expect(pm.response.json().pendientes.length).to.be.above(0));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{baseUrl}}/api/gestion/modulos",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "auth":  {
+                                                                   "basic":  [
+                                                                                 {
+                                                                                     "key":  "username",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{adminUser}}"
+                                                                                 },
+                                                                                 {
+                                                                                     "key":  "password",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{adminPass}}"
+                                                                                 }
+                                                                             ],
+                                                                   "type":  "basic"
+                                                               }
+                                                  },
+                                      "name":  "Módulos habilitados",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027OK\u0027, () =\u003e pm.response.to.have.status(200));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  }
+                              ]
+                 },
+                 {
+                     "description":  "Sucursal con delivery, zona con tarifa, personal, bloqueo y accesos.",
+                     "name":  "03 · Configuración, delivery y personal (ADMIN)",
+                     "item":  [
+                                  {
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\r\n    \"deliveryHabilitado\":  true,\r\n    \"nombre\":  \"Sede Central\",\r\n    \"tipo\":  \"SUCURSAL\",\r\n    \"requiereReferencia\":  false,\r\n    \"activo\":  true\r\n}",
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "POST",
+                                                      "url":  "{{baseUrl}}/api/gestion/configuracion",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "auth":  {
+                                                                   "basic":  [
+                                                                                 {
+                                                                                     "key":  "username",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{adminUser}}"
+                                                                                 },
+                                                                                 {
+                                                                                     "key":  "password",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{adminPass}}"
+                                                                                 }
+                                                                             ],
+                                                                   "type":  "basic"
+                                                               }
+                                                  },
+                                      "name":  "Sucursal con delivery",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Creada\u0027, () =\u003e pm.response.to.have.status(201));",
+                                                                                    "pm.environment.set(\u0027sucId\u0027, pm.response.json().id);"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\r\n    \"tipo\":  \"ZONA_DELIVERY\",\r\n    \"nombre\":  \"Centro\",\r\n    \"tarifa\":  3.5,\r\n    \"sucursalId\":  \"{{sucId}}\",\r\n    \"requiereReferencia\":  false,\r\n    \"activo\":  true\r\n}",
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "POST",
+                                                      "url":  "{{baseUrl}}/api/gestion/configuracion",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "auth":  {
+                                                                   "basic":  [
+                                                                                 {
+                                                                                     "key":  "username",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{adminUser}}"
+                                                                                 },
+                                                                                 {
+                                                                                     "key":  "password",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{adminPass}}"
+                                                                                 }
+                                                                             ],
+                                                                   "type":  "basic"
+                                                               }
+                                                  },
+                                      "name":  "Zona de delivery con tarifa",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Creada\u0027, () =\u003e pm.response.to.have.status(201));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\r\n    \"sucursalId\":  \"{{sucId}}\",\r\n    \"nombre\":  \"Sin tarifa\",\r\n    \"tipo\":  \"ZONA_DELIVERY\",\r\n    \"requiereReferencia\":  false,\r\n    \"activo\":  true\r\n}",
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "POST",
+                                                      "url":  "{{baseUrl}}/api/gestion/configuracion",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "auth":  {
+                                                                   "basic":  [
+                                                                                 {
+                                                                                     "key":  "username",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{adminUser}}"
+                                                                                 },
+                                                                                 {
+                                                                                     "key":  "password",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{adminPass}}"
+                                                                                 }
+                                                                             ],
+                                                                   "type":  "basic"
+                                                               }
+                                                  },
+                                      "name":  "Zona sin tarifa (400)",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Rechazada\u0027, () =\u003e pm.response.to.have.status(400));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\r\n    \"username\":  \"cajero.{{ruc}}\",\r\n    \"nombres\":  \"Luis\",\r\n    \"rol\":  \"CAJERO\",\r\n    \"apellidos\":  \"Soto\",\r\n    \"activo\":  true\r\n}",
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "POST",
+                                                      "url":  "{{baseUrl}}/api/gestion/usuarios",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "auth":  {
+                                                                   "basic":  [
+                                                                                 {
+                                                                                     "key":  "username",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{adminUser}}"
+                                                                                 },
+                                                                                 {
+                                                                                     "key":  "password",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{adminPass}}"
+                                                                                 }
+                                                                             ],
+                                                                   "type":  "basic"
+                                                               }
+                                                  },
+                                      "name":  "Alta de cajero",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Creado\u0027, () =\u003e pm.response.to.have.status(201));",
+                                                                                    "pm.environment.set(\u0027cajeroId\u0027, pm.response.json().id);"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{baseUrl}}/api/gestion/usuarios",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "auth":  {
+                                                                   "basic":  [
+                                                                                 {
+                                                                                     "key":  "username",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{adminUser}}"
+                                                                                 },
+                                                                                 {
+                                                                                     "key":  "password",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{adminPass}}"
+                                                                                 }
+                                                                             ],
+                                                                   "type":  "basic"
+                                                               }
+                                                  },
+                                      "name":  "Listar personal",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027OK\u0027, () =\u003e pm.response.to.have.status(200));",
+                                                                                    "pm.test(\u0027hay un principal\u0027, () =\u003e pm.expect(pm.response.json().some(u =\u003e u.principal)).to.be.true);"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "url":  "{{baseUrl}}/api/gestion/usuarios/{{cajeroId}}/restablecer-clave",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "auth":  {
+                                                                   "basic":  [
+                                                                                 {
+                                                                                     "key":  "username",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{adminUser}}"
+                                                                                 },
+                                                                                 {
+                                                                                     "key":  "password",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{adminPass}}"
+                                                                                 }
+                                                                             ],
+                                                                   "type":  "basic"
+                                                               }
+                                                  },
+                                      "name":  "Restablecer clave del cajero",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027OK\u0027, () =\u003e pm.response.to.have.status(200));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "url":  "{{baseUrl}}/api/gestion/usuarios/{{cajeroId}}/desbloquear",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "auth":  {
+                                                                   "basic":  [
+                                                                                 {
+                                                                                     "key":  "username",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{adminUser}}"
+                                                                                 },
+                                                                                 {
+                                                                                     "key":  "password",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{adminPass}}"
+                                                                                 }
+                                                                             ],
+                                                                   "type":  "basic"
+                                                               }
+                                                  },
+                                      "name":  "Desbloquear cajero",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027OK\u0027, () =\u003e pm.response.to.have.status(200));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{baseUrl}}/api/gestion/accesos",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "auth":  {
+                                                                   "basic":  [
+                                                                                 {
+                                                                                     "key":  "username",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{adminUser}}"
+                                                                                 },
+                                                                                 {
+                                                                                     "key":  "password",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{adminPass}}"
+                                                                                 }
+                                                                             ],
+                                                                   "type":  "basic"
+                                                               }
+                                                  },
+                                      "name":  "Historial de accesos",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027OK\u0027, () =\u003e pm.response.to.have.status(200));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  }
+                              ]
+                 },
+                 {
+                     "description":  "No revela si el correo existe. El código se devuelve solo si app.correo.exponer-codigo=true; si no, está en la consola.",
+                     "name":  "04 · Recuperar contraseña (público)",
+                     "item":  [
+                                  {
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\r\n    \"correo\":  \"no.existe@ejemplo.pe\"\r\n}",
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "POST",
+                                                      "url":  "{{baseUrl}}/api/auth/recuperar",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "auth":  {
+                                                                   "type":  "noauth"
+                                                               }
+                                                  },
+                                      "name":  "Solicitar código (correo desconocido)",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Respuesta genérica\u0027, () =\u003e pm.response.to.have.status(200));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\r\n    \"correo\":  \"{{correo}}\"\r\n}",
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "POST",
+                                                      "url":  "{{baseUrl}}/api/auth/recuperar",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "auth":  {
+                                                                   "type":  "noauth"
+                                                               }
+                                                  },
+                                      "name":  "Solicitar código (correo verificado)",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027OK\u0027, () =\u003e pm.response.to.have.status(200));",
+                                                                                    "const j = pm.response.json(); if (j.codigoDemo) pm.environment.set(\u0027codigoRec\u0027, j.codigoDemo);"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\r\n    \"codigo\":  \"000000\",\r\n    \"nueva\":  \"Recuperada-2026!\",\r\n    \"correo\":  \"{{correo}}\"\r\n}",
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "POST",
+                                                      "url":  "{{baseUrl}}/api/auth/recuperar/confirmar",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "auth":  {
+                                                                   "type":  "noauth"
+                                                               }
+                                                  },
+                                      "name":  "Confirmar con código incorrecto (409)",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Rechazado\u0027, () =\u003e pm.response.to.have.status(409));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\r\n    \"codigo\":  \"{{codigoRec}}\",\r\n    \"nueva\":  \"Recuperada-2026!\",\r\n    \"correo\":  \"{{correo}}\"\r\n}",
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "POST",
+                                                      "url":  "{{baseUrl}}/api/auth/recuperar/confirmar",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "auth":  {
+                                                                   "type":  "noauth"
+                                                               }
+                                                  },
+                                      "name":  "Confirmar recuperación",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Contraseña restablecida\u0027, () =\u003e pm.response.to.have.status(200));",
+                                                                                    "pm.environment.set(\u0027adminPass\u0027, \u0027Recuperada-2026!\u0027);"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{baseUrl}}/api/gestion/cuenta",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "auth":  {
+                                                                   "basic":  [
+                                                                                 {
+                                                                                     "key":  "username",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{adminUser}}"
+                                                                                 },
+                                                                                 {
+                                                                                     "key":  "password",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{adminPass}}"
+                                                                                 }
+                                                                             ],
+                                                                   "type":  "basic"
+                                                               }
+                                                  },
+                                      "name":  "Ingresa con la nueva contraseña",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027OK\u0027, () =\u003e pm.response.to.have.status(200));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  }
+                              ]
+                 },
+                 {
+                     "description":  "Suspensión, baja del servicio, exportación de datos y reactivación.",
+                     "name":  "05 · Estado, baja y exportación",
+                     "item":  [
+                                  {
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\r\n    \"estado\":  \"SUSPENDIDA\"\r\n}",
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "POST",
+                                                      "url":  "{{baseUrl}}/api/superadmin/empresas/{{empresaId}}/estado",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "auth":  {
+                                                                   "basic":  [
+                                                                                 {
+                                                                                     "key":  "username",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{superUser}}"
+                                                                                 },
+                                                                                 {
+                                                                                     "key":  "password",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{superPassword}}"
+                                                                                 }
+                                                                             ],
+                                                                   "type":  "basic"
+                                                               }
+                                                  },
+                                      "name":  "Suspender sin motivo (400)",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Rechazado\u0027, () =\u003e pm.response.to.have.status(400));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\r\n    \"estado\":  \"SUSPENDIDA\",\r\n    \"motivo\":  \"Falta de pago\"\r\n}",
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "POST",
+                                                      "url":  "{{baseUrl}}/api/superadmin/empresas/{{empresaId}}/estado",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "auth":  {
+                                                                   "basic":  [
+                                                                                 {
+                                                                                     "key":  "username",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{superUser}}"
+                                                                                 },
+                                                                                 {
+                                                                                     "key":  "password",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{superPassword}}"
+                                                                                 }
+                                                                             ],
+                                                                   "type":  "basic"
+                                                               }
+                                                  },
+                                      "name":  "Suspender empresa",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027OK\u0027, () =\u003e pm.response.to.have.status(200));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{baseUrl}}/api/gestion/cuenta",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "auth":  {
+                                                                   "basic":  [
+                                                                                 {
+                                                                                     "key":  "username",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{adminUser}}"
+                                                                                 },
+                                                                                 {
+                                                                                     "key":  "password",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{adminPass}}"
+                                                                                 }
+                                                                             ],
+                                                                   "type":  "basic"
+                                                               }
+                                                  },
+                                      "name":  "ADMIN de empresa suspendida no ingresa (401)",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Sin acceso\u0027, () =\u003e pm.response.to.have.status(401));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\r\n    \"estado\":  \"ACTIVA\",\r\n    \"motivo\":  \"Pago regularizado\"\r\n}",
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "POST",
+                                                      "url":  "{{baseUrl}}/api/superadmin/empresas/{{empresaId}}/estado",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "auth":  {
+                                                                   "basic":  [
+                                                                                 {
+                                                                                     "key":  "username",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{superUser}}"
+                                                                                 },
+                                                                                 {
+                                                                                     "key":  "password",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{superPassword}}"
+                                                                                 }
+                                                                             ],
+                                                                   "type":  "basic"
+                                                               }
+                                                  },
+                                      "name":  "Reactivar (ACTIVA)",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027OK\u0027, () =\u003e pm.response.to.have.status(200));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{baseUrl}}/api/gestion/baja",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "auth":  {
+                                                                   "basic":  [
+                                                                                 {
+                                                                                     "key":  "username",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{adminUser}}"
+                                                                                 },
+                                                                                 {
+                                                                                     "key":  "password",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{adminPass}}"
+                                                                                 }
+                                                                             ],
+                                                                   "type":  "basic"
+                                                               }
+                                                  },
+                                      "name":  "Consecuencias de la baja",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027OK\u0027, () =\u003e pm.response.to.have.status(200));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\r\n    \"motivo\":  \"Cierre del negocio\",\r\n    \"password\":  \"{{adminPass}}\",\r\n    \"confirmar\":  true\r\n}",
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "POST",
+                                                      "url":  "{{baseUrl}}/api/gestion/baja",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "auth":  {
+                                                                   "basic":  [
+                                                                                 {
+                                                                                     "key":  "username",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{adminUser}}"
+                                                                                 },
+                                                                                 {
+                                                                                     "key":  "password",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{adminPass}}"
+                                                                                 }
+                                                                             ],
+                                                                   "type":  "basic"
+                                                               }
+                                                  },
+                                      "name":  "Solicitar baja del servicio",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Solicitud registrada\u0027, () =\u003e pm.response.to.have.status(201));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{baseUrl}}/api/superadmin/bajas",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "auth":  {
+                                                                   "basic":  [
+                                                                                 {
+                                                                                     "key":  "username",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{superUser}}"
+                                                                                 },
+                                                                                 {
+                                                                                     "key":  "password",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{superPassword}}"
+                                                                                 }
+                                                                             ],
+                                                                   "type":  "basic"
+                                                               }
+                                                  },
+                                      "name":  "SUPERADMIN ve solicitudes de baja",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027OK\u0027, () =\u003e pm.response.to.have.status(200));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{baseUrl}}/api/gestion/exportacion?tipo=productos\u0026formato=csv",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "auth":  {
+                                                                   "basic":  [
+                                                                                 {
+                                                                                     "key":  "username",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{adminUser}}"
+                                                                                 },
+                                                                                 {
+                                                                                     "key":  "password",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{adminPass}}"
+                                                                                 }
+                                                                             ],
+                                                                   "type":  "basic"
+                                                               }
+                                                  },
+                                      "name":  "Exportar productos (CSV)",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027OK\u0027, () =\u003e pm.response.to.have.status(200));",
+                                                                                    "pm.test(\u0027es CSV\u0027, () =\u003e pm.expect(pm.response.headers.get(\u0027Content-Type\u0027)).to.include(\u0027text/csv\u0027));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{baseUrl}}/api/gestion/exportacion?tipo=ventas\u0026formato=json",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "auth":  {
+                                                                   "basic":  [
+                                                                                 {
+                                                                                     "key":  "username",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{adminUser}}"
+                                                                                 },
+                                                                                 {
+                                                                                     "key":  "password",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{adminPass}}"
+                                                                                 }
+                                                                             ],
+                                                                   "type":  "basic"
+                                                               }
+                                                  },
+                                      "name":  "Exportar ventas (JSON)",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027OK\u0027, () =\u003e pm.response.to.have.status(200));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\r\n    \"motivo\":  \"Baja aprobada tras exportar datos\",\r\n    \"estadoFinal\":  \"ARCHIVADA\"\r\n}",
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "POST",
+                                                      "url":  "{{baseUrl}}/api/superadmin/empresas/{{empresaId}}/baja/procesar",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "auth":  {
+                                                                   "basic":  [
+                                                                                 {
+                                                                                     "key":  "username",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{superUser}}"
+                                                                                 },
+                                                                                 {
+                                                                                     "key":  "password",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{superPassword}}"
+                                                                                 }
+                                                                             ],
+                                                                   "type":  "basic"
+                                                               }
+                                                  },
+                                      "name":  "Procesar baja: ARCHIVADA",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027OK\u0027, () =\u003e pm.response.to.have.status(200));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{baseUrl}}/api/gestion/cuenta",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "auth":  {
+                                                                   "basic":  [
+                                                                                 {
+                                                                                     "key":  "username",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{adminUser}}"
+                                                                                 },
+                                                                                 {
+                                                                                     "key":  "password",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{adminPass}}"
+                                                                                 }
+                                                                             ],
+                                                                   "type":  "basic"
+                                                               }
+                                                  },
+                                      "name":  "ADMIN de empresa archivada no ingresa (401)",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Sin acceso\u0027, () =\u003e pm.response.to.have.status(401));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\r\n    \"motivo\":  \"Vuelve a contratar el servicio\"\r\n}",
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "POST",
+                                                      "url":  "{{baseUrl}}/api/superadmin/empresas/{{empresaId}}/reactivar",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "auth":  {
+                                                                   "basic":  [
+                                                                                 {
+                                                                                     "key":  "username",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{superUser}}"
+                                                                                 },
+                                                                                 {
+                                                                                     "key":  "password",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{superPassword}}"
+                                                                                 }
+                                                                             ],
+                                                                   "type":  "basic"
+                                                               }
+                                                  },
+                                      "name":  "Reactivar empresa archivada",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027OK\u0027, () =\u003e pm.response.to.have.status(200));",
+                                                                                    "pm.environment.set(\u0027adminTemp\u0027, pm.response.json().administrador.claveTemporal);"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\r\n    \"actual\":  \"{{adminTemp}}\",\r\n    \"nueva\":  \"Final-Clave-2026!\"\r\n}",
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "POST",
+                                                      "url":  "{{baseUrl}}/api/gestion/clave",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "auth":  {
+                                                                   "basic":  [
+                                                                                 {
+                                                                                     "key":  "username",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{adminUser}}"
+                                                                                 },
+                                                                                 {
+                                                                                     "key":  "password",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{adminTemp}}"
+                                                                                 }
+                                                                             ],
+                                                                   "type":  "basic"
+                                                               }
+                                                  },
+                                      "name":  "ADMIN cambia la nueva clave temporal",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027OK\u0027, () =\u003e pm.response.to.have.status(204));",
+                                                                                    "pm.environment.set(\u0027adminPass\u0027, \u0027Final-Clave-2026!\u0027);"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  }
+                              ]
+                 },
+                 {
+                     "description":  "Auditoría global inmutable y respaldos con SHA-256.",
+                     "name":  "06 · Auditoría y respaldos (SUPERADMIN)",
+                     "item":  [
+                                  {
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{baseUrl}}/api/superadmin/auditoria?empresaId={{empresaId}}",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "auth":  {
+                                                                   "basic":  [
+                                                                                 {
+                                                                                     "key":  "username",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{superUser}}"
+                                                                                 },
+                                                                                 {
+                                                                                     "key":  "password",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{superPassword}}"
+                                                                                 }
+                                                                             ],
+                                                                   "type":  "basic"
+                                                               }
+                                                  },
+                                      "name":  "Auditoría global de la empresa",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027OK\u0027, () =\u003e pm.response.to.have.status(200));",
+                                                                                    "pm.test(\u0027registra CREAR_EMPRESA\u0027, () =\u003e pm.expect(pm.response.json().some(a =\u003e a.accion === \u0027CREAR_EMPRESA\u0027)).to.be.true);"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{baseUrl}}/api/superadmin/auditoria?categoria=EMPRESA\u0026limite=50",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "auth":  {
+                                                                   "basic":  [
+                                                                                 {
+                                                                                     "key":  "username",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{superUser}}"
+                                                                                 },
+                                                                                 {
+                                                                                     "key":  "password",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{superPassword}}"
+                                                                                 }
+                                                                             ],
+                                                                   "type":  "basic"
+                                                               }
+                                                  },
+                                      "name":  "Auditoría por categoría",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027OK\u0027, () =\u003e pm.response.to.have.status(200));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "url":  "{{baseUrl}}/api/superadmin/respaldos",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "auth":  {
+                                                                   "basic":  [
+                                                                                 {
+                                                                                     "key":  "username",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{superUser}}"
+                                                                                 },
+                                                                                 {
+                                                                                     "key":  "password",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{superPassword}}"
+                                                                                 }
+                                                                             ],
+                                                                   "type":  "basic"
+                                                               }
+                                                  },
+                                      "name":  "Generar respaldo",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Creado\u0027, () =\u003e pm.response.to.have.status(201));",
+                                                                                    "pm.environment.set(\u0027respaldoId\u0027, pm.response.json().id);",
+                                                                                    "pm.test(\u0027EXITOSO\u0027, () =\u003e pm.expect(pm.response.json().resultado).to.eql(\u0027EXITOSO\u0027));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{baseUrl}}/api/superadmin/respaldos",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "auth":  {
+                                                                   "basic":  [
+                                                                                 {
+                                                                                     "key":  "username",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{superUser}}"
+                                                                                 },
+                                                                                 {
+                                                                                     "key":  "password",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{superPassword}}"
+                                                                                 }
+                                                                             ],
+                                                                   "type":  "basic"
+                                                               }
+                                                  },
+                                      "name":  "Listar respaldos",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027OK\u0027, () =\u003e pm.response.to.have.status(200));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "url":  "{{baseUrl}}/api/superadmin/respaldos/{{respaldoId}}/verificar",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "auth":  {
+                                                                   "basic":  [
+                                                                                 {
+                                                                                     "key":  "username",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{superUser}}"
+                                                                                 },
+                                                                                 {
+                                                                                     "key":  "password",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{superPassword}}"
+                                                                                 }
+                                                                             ],
+                                                                   "type":  "basic"
+                                                               }
+                                                  },
+                                      "name":  "Verificar integridad",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027OK\u0027, () =\u003e pm.response.to.have.status(200));",
+                                                                                    "pm.test(\u0027íntegro\u0027, () =\u003e pm.expect(pm.response.json().integro).to.be.true);"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{baseUrl}}/api/superadmin/empresas",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "auth":  {
+                                                                   "basic":  [
+                                                                                 {
+                                                                                     "key":  "username",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{adminUser}}"
+                                                                                 },
+                                                                                 {
+                                                                                     "key":  "password",
+                                                                                     "type":  "string",
+                                                                                     "value":  "{{adminPass}}"
+                                                                                 }
+                                                                             ],
+                                                                   "type":  "basic"
+                                                               }
+                                                  },
+                                      "name":  "ADMIN no accede a la plataforma (403)",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Prohibido\u0027, () =\u003e pm.response.to.have.status(403));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  }
+                              ]
+                 }
+             ],
+    "info":  {
+                 "description":  "Ejecutar las carpetas 01 a 06 en orden con el Collection Runner. Cada ejecución crea una empresa nueva con RUC único. Requiere el entorno Plataforma y, para leer los códigos de verificación, APP_CORREO_EXPONER_CODIGO=true (o copiarlos de la consola).",
+                 "name":  "Panadería · Plataforma (SUPERADMIN y ADMIN)",
+                 "schema":  "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+             }
+}

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="csrf" th:content="${_csrf.token}"><meta name="csrf-header" th:content="${_csrf.headerName}">
+  <title>Inventario · Panadería</title>
+  <link rel="stylesheet" th:href="@{/css/tema.css}"><link rel="stylesheet" th:href="@{/css/panel.css}">
+  <script defer th:src="@{/js/panel-api.js}"></script><script defer th:src="@{/js/inventario.js}"></script>
+</head>
+<body class="panel-layout" th:attr="data-rol=${navegacion.rol.name()}">
+<aside th:replace="~{fragmentos/panel :: menu}"></aside>
+<main class="panel-contenido">
+    <div class="panel-titulo">
+        <h1>Existencias por almacén</h1>
+        <div class="fila-acciones">
+            <a th:if="${navegacion.rol.name() == 'ADMIN'}" th:href="@{/gestion(modulo=configuracion)}">Configurar almacenes</a>
+            <button id="nuevo-ajuste" type="button" hidden>Registrar movimiento</button>
+            <button id="nuevo-traslado" type="button" class="secundario" hidden>Trasladar</button>
+        </div>
+    </div>
+    <div id="aviso" class="mensaje" role="status" aria-live="polite"></div>
+    <section>
+        <div class="filtros-panel">
+            <label>Buscar artículo<input id="buscar" type="search" placeholder="Nombre o código"></label>
+            <label>Almacén<select id="almacen"></select></label>
+        </div>
+        <p id="conteo" class="nota"></p>
+        <div class="scroll">
+            <table class="detalle-lista">
+                <thead><tr><th>Artículo</th><th>Almacén</th><th>Existencia</th><th>Disponible</th><th>Mínimo global</th><th>Lotes</th></tr></thead>
+                <tbody id="saldos"></tbody>
+            </table>
+        </div>
+    </section>
+    <section>
+        <div class="panel-titulo"><h2>Últimos movimientos</h2><button id="cargar-movimientos" type="button" class="secundario">Consultar</button></div>
+        <div class="scroll" id="historial" hidden>
+            <table class="detalle-lista"><thead><tr><th>Fecha</th><th>Artículo</th><th>Almacén</th><th>Tipo</th><th>Cantidad</th><th>Lote</th><th>Motivo</th><th>Usuario</th></tr></thead>
+                <tbody id="movimientos"></tbody>
+            </table>
+        </div>
+    </section>
+    <dialog id="movimiento">
+        <form id="form-movimiento">
+            <h2 id="titulo-movimiento"></h2><div id="aviso-movimiento" class="mensaje" role="status"></div>
+            <label>Artículo<select id="articulo" required></select></label>
+            <label id="campo-operacion">Operación<select id="operacion">
+                <option value="ENTRADA">Entrada</option><option value="SALIDA">Salida</option>
+                <option value="CONTEO">Conteo físico</option><option value="MERMA">Merma</option>
+            </select></label>
+            <label id="etiqueta-origen"><span id="texto-origen">Almacén</span><select id="origen" required></select></label>
+            <label id="campo-destino" hidden>Almacén destino<select id="destino"></select></label>
+            <label id="campo-cantidad">Cantidad<input id="cantidad" type="number" step="0.001" min="0" required></label>
+            <div id="campos-lote" class="grid" hidden>
+                <label>Código de lote<input id="lote" maxlength="60"></label>
+                <label>Vencimiento<input id="vencimiento" type="date"></label>
+            </div>
+            <label id="campo-motivo">Motivo<input id="motivo" maxlength="210" required></label>
+            <label id="campo-control" hidden>Controlar lote y vencimiento<input id="control" type="checkbox"></label>
+            <div class="fila-acciones"><button id="cancelar-movimiento" type="button" class="secundario">Cancelar</button><button type="submit">Guardar</button></div>
+        </form>
+    </dialog>
+    <div class="toolbar" th:if="${navegacion.rol.name() == 'ADMIN'}">
+        <button id="configurar-lote" type="button" class="secundario">Configurar control por lote</button>
+    </div></main>
+</body>
+</html>

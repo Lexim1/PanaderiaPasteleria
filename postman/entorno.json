@@ -4,7 +4,7 @@
   "values": [
     {
       "key": "baseUrl",
-      "value": "http://localhost:8080",
+      "value": "http://localhost:2450",
       "type": "default",
       "enabled": true
     },
@@ -16,7 +16,7 @@
     },
     {
       "key": "adminPassword",
-      "value": "admin123",
+      "value": "",
       "type": "default",
       "enabled": true
     },
@@ -28,7 +28,7 @@
     },
     {
       "key": "cajeroPassword",
-      "value": "cajero1123",
+      "value": "",
       "type": "default",
       "enabled": true
     },
@@ -40,7 +40,7 @@
     },
     {
       "key": "admin2Password",
-      "value": "admin123",
+      "value": "",
       "type": "default",
       "enabled": true
     },
@@ -52,12 +52,12 @@
     },
     {
       "key": "cajero2Password",
-      "value": "cajero2123",
+      "value": "",
       "type": "default",
       "enabled": true
     }
   ],
   "_postman_variable_scope": "environment",
-  "_postman_exported_at": "2026-11-05T21:00:00.000Z",
+  "_postman_exported_at": "2026-11-05T21:00:00Z",
   "_postman_exported_using": "Codex"
 }

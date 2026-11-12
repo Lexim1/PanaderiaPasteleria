@@ -1,0 +1,1870 @@
+{
+  "info": {
+    "name": "Panadería · compras, taller y POS",
+    "description": "Complementa las colecciones existentes. Define las credenciales de las cuentas de aplicación y los IDs de configuración en Variables. Las claves de MySQL no se usan en estas solicitudes. Para la secuencia usa una empresa de pruebas con dos almacenes, turno, equipo, impuesto vigente y medio en efectivo. Selecciona solo las solicitudes que correspondan a tus datos. Los POST y PUT guardan datos en la base a la que esté conectado el servidor. La referencia al análisis de requerimientos está en docs/VIDEO-Y-REQUERIMIENTOS.md.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "basic",
+    "basic": [
+      {
+        "key": "username",
+        "value": "{{adminUser}}",
+        "type": "string"
+      },
+      {
+        "key": "password",
+        "value": "{{adminPassword}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:2450",
+      "type": "string"
+    },
+    {
+      "key": "adminUser",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "adminPassword",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "cashierUser",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "cashierPassword",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "bakerUser",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "bakerPassword",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "sucursalId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "almacenOrigenId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "almacenVentaId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "turnoId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "equipoId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "categoriaId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "medioId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "cajeroId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "panaderoId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "productoId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "insumoId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "proveedorId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "codigoVariante",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "compraId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "detalleId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "loteInsumo",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "vencimientoInsumo",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "solicitudRecepcion",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "recetaId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "fechaProduccion",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "cantidadPlan",
+      "value": "4",
+      "type": "string"
+    },
+    {
+      "key": "planId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "ordenId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "conformes",
+      "value": "3",
+      "type": "string"
+    },
+    {
+      "key": "defectuosos",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "loteProducto",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "vencimientoProducto",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "cajaId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "totalEsperado",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "efectivoRecibido",
+      "value": "20",
+      "type": "string"
+    },
+    {
+      "key": "solicitudVenta",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "ventaId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "saldoContado",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Consultas de configuración",
+      "item": [
+        {
+          "name": "Configuración activa",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/gestion/configuracion?activo=true",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "gestion",
+                "configuracion"
+              ],
+              "query": [
+                {
+                  "key": "activo",
+                  "value": "true"
+                }
+              ]
+            },
+            "description": "Identifica sucursal, almacenes, turno, categoría, medio de pago y equipo de la empresa."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar personal",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/gestion/usuarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "gestion",
+                "usuarios"
+              ]
+            },
+            "description": "Identifica el usuario y el ID del panadero asignable."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar catálogo",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/gestion/catalogo-productos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "gestion",
+                "catalogo-productos"
+              ]
+            },
+            "description": "Consulta el ID de producto, SKU, categoría, imagen y presentaciones."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar insumos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/gestion/catalogos/insumos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "gestion",
+                "catalogos",
+                "insumos"
+              ]
+            },
+            "description": "Identifica el insumo y su unidad de inventario."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar proveedores",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/gestion/proveedores",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "gestion",
+                "proveedores"
+              ]
+            },
+            "description": "Selecciona proveedor activo."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Catálogo e inventario",
+      "item": [
+        {
+          "name": "Actualizar ficha",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/gestion/catalogo-productos/{{productoId}}/ficha",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "gestion",
+                "catalogo-productos",
+                "{{productoId}}",
+                "ficha"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoriaId\": {{categoriaId}},\n  \"descripcion\": \"Torta para porciones\",\n  \"alergenos\": \"Gluten y lácteos\",\n  \"stockMinimo\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Usa una categoría activa de la misma empresa."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear presentación",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/gestion/catalogo-productos/{{productoId}}/variantes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "gestion",
+                "catalogo-productos",
+                "{{productoId}}",
+                "variantes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"P-{{codigoVariante}}\",\n  \"presentacion\": \"Porción\",\n  \"unidadVenta\": \"porción\",\n  \"precio\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Usa un SKU nuevo en cada alta. La presentación inicia con saldo propio."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cargar foto",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/gestion/catalogo-productos/{{productoId}}/imagen",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "gestion",
+                "catalogo-productos",
+                "{{productoId}}",
+                "imagen"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "archivo",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "description": "Elige un JPEG o PNG de hasta 900 KB en el campo archivo."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Existencias por almacén y lote",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/gestion/inventario",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "gestion",
+                "inventario"
+              ]
+            },
+            "description": "Confirma saldo y lote después de cada movimiento."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Activar lote para insumo",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/gestion/inventario/control-lote",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "gestion",
+                "inventario",
+                "control-lote"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"INSUMO\",\n  \"articuloId\": {{insumoId}},\n  \"habilitado\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Requiere saldo cero. Antes de recibir, registra fecha de vencimiento futura y código de lote."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Trasladar producto al mostrador",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/gestion/inventario/traslados",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "gestion",
+                "inventario",
+                "traslados"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"PRODUCTO\",\n  \"articuloId\": {{productoId}},\n  \"origenId\": {{almacenOrigenId}},\n  \"destinoId\": {{almacenVentaId}},\n  \"cantidad\": 1,\n  \"lote\": \"{{loteProducto}}\",\n  \"vencimiento\": \"{{vencimientoProducto}}\",\n  \"motivo\": \"Abastecer mostrador\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Ejecuta después de producir. Para artículos con lote, usa el código y vencimiento devueltos por inventario. Para artículos sin lote elimina ambos campos."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ver movimientos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/gestion/inventario/movimientos?almacenId={{almacenOrigenId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "gestion",
+                "inventario",
+                "movimientos"
+              ],
+              "query": [
+                {
+                  "key": "almacenId",
+                  "value": "{{almacenOrigenId}}"
+                }
+              ]
+            },
+            "description": "Consulta ingresos, consumos y traslados asociados al almacén."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Compra y recepción",
+      "item": [
+        {
+          "name": "Crear solicitud de compra",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/gestion/compras",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "gestion",
+                "compras"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"proveedorId\": {{proveedorId}},\n  \"almacenId\": {{almacenOrigenId}},\n  \"motivo\": \"Reponer insumos para producción\",\n  \"items\": [\n    {\n      \"insumoId\": {{insumoId}},\n      \"cantidad\": 20,\n      \"costoUnitario\": 2\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Registra la solicitud para el almacén que abastece producción."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) {",
+                  "    const data = pm.response.json();",
+                  "    if (data.id != null) pm.collectionVariables.set(\"compraId\", String(data.id));",
+                  "    if (data.detalles?.[0]?.id != null) pm.collectionVariables.set(\"detalleId\", String(data.detalles?.[0]?.id));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ordenar compra",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/gestion/compras/{{compraId}}/ordenar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "gestion",
+                "compras",
+                "{{compraId}}",
+                "ordenar"
+              ]
+            },
+            "description": "Cambia la solicitud a ordenada."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Registrar recepción parcial",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/gestion/compras/{{compraId}}/recibir",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "gestion",
+                "compras",
+                "{{compraId}}",
+                "recibir"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"solicitudId\": \"{{solicitudRecepcion}}\",\n  \"almacenId\": {{almacenOrigenId}},\n  \"items\": [\n    {\n      \"detalleId\": {{detalleId}},\n      \"aceptada\": 5,\n      \"rechazada\": 1,\n      \"motivoRechazo\": \"Empaque abierto\",\n      \"lote\": \"{{loteInsumo}}\",\n      \"vencimiento\": \"{{vencimientoInsumo}}\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Registra 5 unidades aceptadas de la línea y un rechazo. Conserva solicitudRecepcion al reintentar la misma operación. Vacíala para una recepción nueva."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"solicitudRecepcion\")) {",
+                  "    pm.collectionVariables.set(\"solicitudRecepcion\", pm.variables.replaceIn(\"{{$guid}}\"));",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar recepciones",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/gestion/compras/{{compraId}}/recepciones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "gestion",
+                "compras",
+                "{{compraId}}",
+                "recepciones"
+              ]
+            },
+            "description": "Confirma las cantidades aceptadas, rechazadas y sus lotes."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Receta, planificación y taller",
+      "item": [
+        {
+          "name": "Crear receta",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/gestion/recetas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "gestion",
+                "recetas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productoId\": {{productoId}},\n  \"nombre\": \"Receta de torta\",\n  \"rendimiento\": 4,\n  \"minutos\": 45,\n  \"minutosHorneado\": 30,\n  \"procedimiento\": \"Mezclar y hornear\",\n  \"recursos\": \"Horno\",\n  \"ingredientes\": [\n    {\n      \"insumoId\": {{insumoId}},\n      \"cantidad\": 4\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Registra una versión para el producto con rendimiento, tiempo y cantidades en la unidad del insumo."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) {",
+                  "    const data = pm.response.json();",
+                  "    if (data.id != null) pm.collectionVariables.set(\"recetaId\", String(data.id));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Opciones de planificación",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/gestion/planificacion/datos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "gestion",
+                "planificacion",
+                "datos"
+              ]
+            },
+            "description": "Consulta turnos, sucursales, almacenes, equipos, panaderos y recetas."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar demanda",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/gestion/planificacion/demanda?fecha={{fechaProduccion}}&sucursalId={{sucursalId}}&almacenId={{almacenOrigenId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "gestion",
+                "planificacion",
+                "demanda"
+              ],
+              "query": [
+                {
+                  "key": "fecha",
+                  "value": "{{fechaProduccion}}"
+                },
+                {
+                  "key": "sucursalId",
+                  "value": "{{sucursalId}}"
+                },
+                {
+                  "key": "almacenId",
+                  "value": "{{almacenOrigenId}}"
+                }
+              ]
+            },
+            "description": "Usa una fecha YYYY-MM-DD. Incluye pedidos confirmados y sugerencias según el historial."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Revisar capacidad y existencias",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/gestion/planificacion/revisar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "gestion",
+                "planificacion",
+                "revisar"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fecha\": \"{{fechaProduccion}}\",\n  \"sucursalId\": {{sucursalId}},\n  \"turnoId\": {{turnoId}},\n  \"almacenOrigenId\": {{almacenOrigenId}},\n  \"almacenDestinoId\": {{almacenOrigenId}},\n  \"lineas\": [\n    {\n      \"recetaId\": {{recetaId}},\n      \"cantidad\": {{cantidadPlan}},\n      \"trabajadorId\": {{panaderoId}},\n      \"equipoId\": {{equipoId}}\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Revisa insumos, turnos, equipo y alertas antes de guardar."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear plan",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/gestion/planificacion",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "gestion",
+                "planificacion"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fecha\": \"{{fechaProduccion}}\",\n  \"sucursalId\": {{sucursalId}},\n  \"turnoId\": {{turnoId}},\n  \"almacenOrigenId\": {{almacenOrigenId}},\n  \"almacenDestinoId\": {{almacenOrigenId}},\n  \"lineas\": [\n    {\n      \"recetaId\": {{recetaId}},\n      \"cantidad\": {{cantidadPlan}},\n      \"trabajadorId\": {{panaderoId}},\n      \"equipoId\": {{equipoId}}\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Guarda el borrador y actualiza planId."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) {",
+                  "    const data = pm.response.json();",
+                  "    if (data.id != null) pm.collectionVariables.set(\"planId\", String(data.id));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Aprobar plan y generar orden",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/gestion/planificacion/{{planId}}/aprobar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "gestion",
+                "planificacion",
+                "{{planId}}",
+                "aprobar"
+              ]
+            },
+            "description": "Genera una orden por línea del plan. Captura la primera para probar Taller."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "    const data = pm.response.json();",
+                  "    if (data[0]?.id != null) pm.collectionVariables.set(\"ordenId\", String(data[0]?.id));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Órdenes del panadero",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/gestion/produccion",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "gestion",
+                "produccion"
+              ]
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{bakerUser}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{bakerPassword}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Autenticación del panadero asignado."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Iniciar orden y consumir lotes",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/gestion/produccion/{{ordenId}}/estado",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "gestion",
+                "produccion",
+                "{{ordenId}}",
+                "estado"
+              ]
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{bakerUser}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{bakerPassword}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"EN_PROCESO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Autenticación del panadero asignado. Revisa consumos en la respuesta."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Finalizar orden con merma",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/gestion/produccion/{{ordenId}}/finalizar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "gestion",
+                "produccion",
+                "{{ordenId}}",
+                "finalizar"
+              ]
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{bakerUser}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{bakerPassword}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"conforme\": {{conformes}},\n  \"defectuosa\": {{defectuosos}},\n  \"observaciones\": \"Resultado de la orden\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Registra conformes y defectuosos. Sus sumas deben corresponder a la orden de prueba."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. Caja y venta",
+      "item": [
+        {
+          "name": "Datos del POS",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/gestion/pos/datos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "gestion",
+                "pos",
+                "datos"
+              ]
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{cashierUser}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{cashierPassword}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Usa la cuenta del cajero. Identifica medios habilitados y las cajas de su sesión."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Abrir caja",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/gestion/cajas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "gestion",
+                "cajas"
+              ]
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{cashierUser}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{cashierPassword}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sucursalId\": {{sucursalId}},\n  \"turnoId\": {{turnoId}},\n  \"fondoInicial\": 50\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Abre caja para el cajero del entorno. Si tiene una abierta, toma su ID en Datos del POS."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) {",
+                  "    const data = pm.response.json();",
+                  "    if (data.id != null) pm.collectionVariables.set(\"cajaId\", String(data.id));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Stock del mostrador",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/gestion/pos/stock?sucursalId={{sucursalId}}&almacenId={{almacenVentaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "gestion",
+                "pos",
+                "stock"
+              ],
+              "query": [
+                {
+                  "key": "sucursalId",
+                  "value": "{{sucursalId}}"
+                },
+                {
+                  "key": "almacenId",
+                  "value": "{{almacenVentaId}}"
+                }
+              ]
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{cashierUser}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{cashierPassword}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Comprueba el saldo antes y después de cobrar."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cotizar carrito",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/gestion/pos/cotizar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "gestion",
+                "pos",
+                "cotizar"
+              ]
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{cashierUser}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{cashierPassword}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sucursalId\": {{sucursalId}},\n  \"almacenId\": {{almacenVentaId}},\n  \"items\": [\n    {\n      \"productoId\": {{productoId}},\n      \"cantidad\": 1\n    }\n  ],\n  \"descuento\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Requiere impuesto vigente y producto con stock suficiente. Guarda totalEsperado."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "    const data = pm.response.json();",
+                  "    if (data.total != null) pm.collectionVariables.set(\"totalEsperado\", String(data.total));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cobrar en efectivo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/gestion/pos/cobrar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "gestion",
+                "pos",
+                "cobrar"
+              ]
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{cashierUser}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{cashierPassword}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"carrito\": {\n    \"sucursalId\": {{sucursalId}},\n    \"almacenId\": {{almacenVentaId}},\n    \"items\": [\n      {\n        \"productoId\": {{productoId}},\n        \"cantidad\": 1\n      }\n    ],\n    \"descuento\": 0\n  },\n  \"solicitudId\": \"{{solicitudVenta}}\",\n  \"medioId\": {{medioId}},\n  \"cajaId\": {{cajaId}},\n  \"totalEsperado\": {{totalEsperado}},\n  \"efectivoRecibido\": {{efectivoRecibido}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Conserva solicitudVenta y el mismo carrito para reintentar. Vacía solicitudVenta para iniciar una venta nueva. Selecciona un medio en efectivo e importe recibido suficiente."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"solicitudVenta\")) {",
+                  "    pm.collectionVariables.set(\"solicitudVenta\", pm.variables.replaceIn(\"{{$guid}}\"));",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "    const data = pm.response.json();",
+                  "    if (data.id != null) pm.collectionVariables.set(\"ventaId\", String(data.id));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar ticket de venta",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/gestion/pos/ventas/{{ventaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "gestion",
+                "pos",
+                "ventas",
+                "{{ventaId}}"
+              ]
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{cashierUser}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{cashierPassword}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Lee importe, medio, vuelto y detalle persistido. En la aplicación abre /pos/ticket/{id} para imprimir."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar saldo de caja",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/gestion/cajas/{{cajaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "gestion",
+                "cajas",
+                "{{cajaId}}"
+              ]
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{cashierUser}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{cashierPassword}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Usa saldoEsperado de la respuesta para comparar con efectivo contado."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cerrar caja",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/gestion/cajas/{{cajaId}}/cerrar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "gestion",
+                "cajas",
+                "{{cajaId}}",
+                "cerrar"
+              ]
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{cashierUser}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{cashierPassword}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"saldoContado\": {{saldoContado}},\n  \"observacion\": \"Cuadre de prueba\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Indica el efectivo contado; la observación explica diferencias."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "6. Permisos y exportación",
+      "item": [
+        {
+          "name": "Permisos de cajero",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/gestion/usuarios/{{cajeroId}}/permisos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "gestion",
+                "usuarios",
+                "{{cajeroId}}",
+                "permisos"
+              ]
+            },
+            "description": "Consulta los módulos del usuario."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cambiar POS a solo consulta",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/gestion/usuarios/{{cajeroId}}/permisos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "gestion",
+                "usuarios",
+                "{{cajeroId}}",
+                "permisos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reglas\": [\n    {\n      \"modulo\": \"VENTAS\",\n      \"consultar\": true,\n      \"operar\": false\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Aplica una restricción al usuario de prueba; usa operar true para devolverle acceso de cobro."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Exportar existencias CSV",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/gestion/exportacion?tipo=existencias&formato=csv",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "gestion",
+                "exportacion"
+              ],
+              "query": [
+                {
+                  "key": "tipo",
+                  "value": "existencias"
+                },
+                {
+                  "key": "formato",
+                  "value": "csv"
+                }
+              ]
+            },
+            "description": "Incluye sucursal, almacén, disponibilidad y lotes."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

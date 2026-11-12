@@ -31,3 +31,26 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# Respaldos de BD (contienen hashes de contraseñas)
+respaldos/
+
+# Variables locales de desarrollo (VS Code envFile)
+.env
+
+.env.*
+!.env.example
+
+# Espacios de trabajo locales y cachés
+.metadata/
+.postman/
+__pycache__/
+*.py[cod]
+*.log
+
+# Resultados regenerables y copias de MySQL
+/docs/evidencia/
+/pruebas/*-evidencia.json
+*.sql.gz
+*.sql.zip
+*.dump

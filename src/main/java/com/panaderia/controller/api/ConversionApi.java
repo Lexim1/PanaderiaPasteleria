@@ -1,0 +1,15 @@
+package com.panaderia.controller.api;
+import com.panaderia.domain.*;import com.panaderia.service.OperacionSoporte;import com.panaderia.exception.NegocioException;
+import lombok.RequiredArgsConstructor;import jakarta.validation.Valid;import jakarta.validation.constraints.*;import org.springframework.web.bind.annotation.*;import org.springframework.transaction.annotation.Transactional;import org.springframework.http.HttpStatus;import java.math.BigDecimal;import java.util.*;
+@RestController @RequestMapping({"/api/gestion/conversiones","/gestion/api/conversiones"}) @RequiredArgsConstructor @Transactional
+public class ConversionApi {
+ private final OperacionSoporte s;
+ public record Entrada(@NotNull Long origenId,@NotNull Long destinoId,@NotNull @DecimalMin("0.000001") @Digits(integer=12,fraction=6) BigDecimal factor){}
+ @PostMapping @ResponseStatus(HttpStatus.CREATED) public ConversionUnidad crear(@Valid @RequestBody Entrada d){return guardar(null,d);}
+ @PutMapping("/{id}") public ConversionUnidad editar(@PathVariable Long id,@Valid @RequestBody Entrada d){return guardar(id,d);}
+ private ConversionUnidad guardar(Long id,Entrada d){s.iniciar();if(d.origenId().equals(d.destinoId()))throw new IllegalArgumentException("Unidades de origen y destino deben ser distintas");var origen=s.configuracion(d.origenId(),ConfiguracionOperativa.Tipo.UNIDAD);var destino=s.configuracion(d.destinoId(),ConfiguracionOperativa.Tipo.UNIDAD);if(!Objects.equals(origen.getClase(),destino.getClase()))throw new IllegalArgumentException("Las unidades deben ser de la misma clase");if(s.listar(ConversionUnidad.class).stream().anyMatch(c->!Objects.equals(c.getId(),id)&&c.getOrigen().getId().equals(d.origenId())&&c.getDestino().getId().equals(d.destinoId())))throw new NegocioException("Conversión duplicada");var c=id==null?new ConversionUnidad():s.bloquear(ConversionUnidad.class,id);c.setOrigen(origen);c.setDestino(destino);c.setFactor(d.factor());if(id==null)s.nuevo(c);s.auditar("UNIDADES","CONVERSION",c.getId(),"Factor="+d.factor());return c;}
+ @GetMapping @Transactional(readOnly=true) public List<ConversionUnidad> listar(){s.permiso(Usuario.Rol.COMPRADOR,Usuario.Rol.PRODUCCION,Usuario.Rol.ALMACEN);return s.listar(ConversionUnidad.class);}
+ @GetMapping("/{id}") @Transactional(readOnly=true) public ConversionUnidad obtener(@PathVariable Long id){s.permiso(Usuario.Rol.COMPRADOR,Usuario.Rol.PRODUCCION,Usuario.Rol.ALMACEN);return s.obtener(ConversionUnidad.class,id);}
+ @GetMapping("/{id}/calcular") @Transactional(readOnly=true) public Map<String,BigDecimal> calcular(@PathVariable Long id,@RequestParam BigDecimal cantidad){var c=obtener(id);s.activo(c);if(cantidad.signum()<0)throw new IllegalArgumentException("Cantidad negativa");return Map.of("cantidadOrigen",cantidad,"cantidadDestino",cantidad.multiply(c.getFactor()));}
+ @DeleteMapping("/{id}") @ResponseStatus(HttpStatus.NO_CONTENT) public void desactivar(@PathVariable Long id){s.iniciar();s.bloquear(ConversionUnidad.class,id).setActivo(false);s.auditar("UNIDADES","DESACTIVAR",id,"Baja lógica");}
+}

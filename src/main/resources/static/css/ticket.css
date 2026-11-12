@@ -1,0 +1,13 @@
+body { font: 12px system-ui,sans-serif; color: #151515; margin: 0; }
+main { width: min(78mm, 100%); padding: 12px; margin: 12px auto; box-sizing: border-box; }
+h1 { text-align: center; font-size: 16px; margin: 0; }
+p { text-align: center; margin: 6px 0; }
+dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 8px; }
+dd { text-align: right; margin: 0; overflow-wrap: anywhere; }
+table { width: 100%; border-collapse: collapse; border-block: 1px dashed #444; }
+th,td { text-align: right; padding: 4px 2px; }
+th:first-child,td:first-child { text-align: left; overflow-wrap: anywhere; }
+.total,.estado { font-weight: 700; }
+button { width: 100%; padding: 10px; margin-top: 12px; }
+@media print { main { width: 100%; margin: 0; padding: 0; } button { display: none; } }
+@page { margin: 3mm; }

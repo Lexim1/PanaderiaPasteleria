@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Recuperar contraseña</title>
+  <link rel="stylesheet" href="/css/tema.css">
+  <script defer src="/js/recuperar.js"></script>
+</head>
+<body>
+<main class="centrada">
+  <section>
+    <h1>Recuperar contraseña</h1>
+    <p class="nota">Funciona con el correo de recuperación que verificó en su cuenta. Por seguridad, la respuesta es la misma exista o no el correo.</p>
+    <form id="paso1">
+      <label>Correo de recuperación<input name="correo" type="email" required autocomplete="email"></label>
+      <button type="submit">Enviar código</button>
+    </form>
+    <form id="paso2" hidden>
+      <label>Código de 6 dígitos<input name="codigo" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="one-time-code"></label>
+      <label>Nueva contraseña (10 a 72 caracteres)<input name="nueva" type="password" minlength="10" maxlength="72" required autocomplete="new-password"></label>
+      <button type="submit">Cambiar contraseña</button>
+    </form>
+    <p id="resultado" class="mensaje" role="status"></p>
+    <a href="/login">Volver a iniciar sesión</a>
+  </section>
+</main>
+</body>
+</html>

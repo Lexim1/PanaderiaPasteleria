@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title th:text="|Reporte de ${nombre}|">Reporte</title>
+    <link rel="stylesheet" th:href="@{/css/tema.css}">
+    <link rel="stylesheet" th:href="@{/css/reporte.css}">
+    <script defer th:src="@{/js/ticket.js}"></script>
+</head>
+<body>
+<main>
+    <div class="cabecera-reporte"><h1 th:text="|Reporte de ${nombre}|"></h1><p th:text="${empresa}"></p></div>
+    <form class="toolbar solo-pantalla" method="get" th:action="@{/reportes/exportacion}">
+        <label>Tipo de reporte<select name="tipo">
+            <option th:each="tipo : ${tipos}" th:value="${tipo.key}" th:text="${tipo.value}" th:selected="${tipo.key == reporte.tipo}"></option>
+        </select></label>
+        <label>Desde<input type="date" name="desde" th:value="${desde}"></label>
+        <label>Hasta<input type="date" name="hasta" th:value="${hasta}"></label>
+        <button type="submit">Consultar</button>
+        <a class="boton" th:href="@{/gestion/api/exportacion(tipo=${reporte.tipo},formato='csv',desde=${desde},hasta=${hasta})}">Descargar CSV</a>
+        <button type="button" class="secundario" id="imprimir">Imprimir o guardar PDF</button>
+        <a th:href="@{/dashboard}">Volver al panel</a>
+    </form>
+    <p th:text="|Registros: ${reporte.filas.size()}|"></p>
+    <p th:if="${desde != null or hasta != null}" th:text="|Período: ${desde ?: 'sin inicio'} a ${hasta ?: 'sin fin'}|"></p>
+    <p th:if="${reporte.filas.empty}">No hay datos para esta consulta.</p>
+    <div class="scroll" th:unless="${reporte.filas.empty}">
+        <table>
+            <thead><tr><th th:each="columna : ${encabezados}" th:text="${columna}"></th></tr></thead>
+            <tbody><tr th:each="fila : ${filas}"><td th:each="celda : ${fila}" th:text="${celda}"></td></tr></tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

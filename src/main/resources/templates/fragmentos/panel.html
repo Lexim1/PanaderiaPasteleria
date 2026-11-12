@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+<aside class="panel-menu" th:fragment="menu" aria-label="Navegación del negocio">
+    <a class="panel-marca" th:href="@{/dashboard}">
+        <strong th:text="${navegacion.empresa}">Panadería</strong>
+        <span th:text="${navegacion.perfil}">Perfil</span>
+    </a>
+    <nav aria-label="Módulos">
+        <div class="panel-grupo" th:each="grupo : ${navegacion.grupos}">
+            <strong th:text="${grupo.titulo}"></strong>
+            <a th:each="enlace : ${grupo.enlaces}" th:href="${enlace.ruta}" th:text="${enlace.titulo}"
+               th:attr="aria-current=${rutaActiva == enlace.ruta ? 'page' : null}"></a>
+        </div>
+    </nav>
+    <div class="panel-cuenta">
+        <span th:text="${navegacion.usuario}"></span>
+        <a th:href="@{/cambiar-clave}">Mi cuenta</a>
+        <form method="post" th:action="@{/logout}">
+            <button class="secundario pequeno" type="submit">Salir</button>
+        </form>
+    </div>
+</aside>
+</body>
+</html>

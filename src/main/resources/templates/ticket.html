@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title th:text="|Ticket #${ticket.id}|">Ticket</title>
+    <link rel="stylesheet" th:href="@{/css/ticket.css}">
+    <script defer th:src="@{/js/ticket.js}"></script>
+</head>
+<body>
+<main>
+    <h1 th:text="${ticket.negocio}"></h1>
+    <p th:text="|Ticket interno #${ticket.id}|"></p>
+    <p th:if="${ticket.estado.name() != 'CONFIRMADA'}" class="estado" th:text="${ticket.estado}"></p>
+    <dl>
+        <dt>Fecha</dt><dd th:text="${#temporals.format(ticket.fecha, 'dd/MM/yyyy HH:mm')}"></dd>
+        <dt>Sucursal</dt><dd th:text="${ticket.sucursal}"></dd>
+        <dt>Cajero</dt><dd th:text="${ticket.cajero}"></dd>
+        <dt>Cliente</dt><dd th:text="${ticket.cliente}"></dd>
+        <dt>Medio de pago</dt><dd th:text="${ticket.medio}"></dd>
+    </dl>
+    <table>
+        <thead><tr><th>Producto</th><th>Cant.</th><th>P. unit.</th><th>Importe</th></tr></thead>
+        <tbody>
+            <tr th:each="l : ${ticket.lineas}">
+                <td th:text="${l.producto}"></td><td th:text="${l.cantidad}"></td>
+                <td th:text="${#numbers.formatDecimal(l.precio, 1, 2)}"></td>
+                <td th:text="${#numbers.formatDecimal(l.subtotal, 1, 2)}"></td>
+            </tr>
+        </tbody>
+    </table>
+    <dl>
+        <dt>Subtotal</dt><dd th:text="|S/ ${#numbers.formatDecimal(ticket.subtotal, 1, 2)}|"></dd>
+        <dt>Descuento</dt><dd th:text="|S/ ${#numbers.formatDecimal(ticket.descuento, 1, 2)}|"></dd>
+        <dt>Impuesto</dt><dd th:text="|S/ ${#numbers.formatDecimal(ticket.impuesto, 1, 2)}|"></dd>
+        <dt class="total">Total</dt><dd class="total" th:text="|S/ ${#numbers.formatDecimal(ticket.total, 1, 2)}|"></dd>
+        <dt th:if="${ticket.recibido != null}">Recibido</dt>
+        <dd th:if="${ticket.recibido != null}" th:text="|S/ ${#numbers.formatDecimal(ticket.recibido, 1, 2)}|"></dd>
+        <dt th:if="${ticket.vuelto != null}">Vuelto</dt>
+        <dd th:if="${ticket.vuelto != null}" th:text="|S/ ${#numbers.formatDecimal(ticket.vuelto, 1, 2)}|"></dd>
+    </dl>
+    <button id="imprimir" type="button">Imprimir ticket</button>
+</main>
+</body>
+</html>
