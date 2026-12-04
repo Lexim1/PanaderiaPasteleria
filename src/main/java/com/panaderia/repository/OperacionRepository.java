@@ -23,6 +23,9 @@ public class OperacionRepository {
   if(r instanceof OrdenProduccion o){o.getConsumos().size();cargarDetalle(o.getReceta());}
   if(r instanceof Venta v)v.getDetalles().size();
   if(r instanceof Comprobante c)cargarDetalle(c.getVenta());
+  if(r instanceof DevolucionVenta d){d.getDetalles().size();cargarDetalle(d.getVenta());}
+  if(r instanceof NotaCredito n){cargarDetalle(n.getComprobante());cargarDetalle(n.getDevolucion());}
+  if(r instanceof NotificacionPedido n)n.getPedido().getDetalles().size();
  }
  public void bloquearEmpresa(Long id){em.find(Empresa.class,id,LockModeType.PESSIMISTIC_WRITE);}
 }

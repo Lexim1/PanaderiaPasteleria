@@ -16,12 +16,13 @@ class PedidoServiceTest {
     @Mock EmpresaContexto ctx;
     @Mock OperacionSoporte operaciones;
     @Mock ExistenciasService existencias;
+    @Mock NotificacionesPedidoService notificaciones;
     PedidoService servicio;
     AutoCloseable mocks;
 
     @BeforeEach void setup() {
         mocks = MockitoAnnotations.openMocks(this);
-        servicio = new PedidoService(pedidos, ctx, operaciones, existencias);
+        servicio = new PedidoService(pedidos, ctx, operaciones, existencias,notificaciones);
     }
 
     @AfterEach void cerrarMocks() throws Exception { mocks.close(); }

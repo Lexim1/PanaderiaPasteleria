@@ -3,6 +3,8 @@ import jakarta.persistence.*; import lombok.*; import java.math.BigDecimal; impo
 @Entity @Getter @Setter @NoArgsConstructor
 public class Pedido { public enum Modalidad { LOCAL,ENCARGO,DELIVERY } public enum Estado { PENDIENTE,CONFIRMADO,EN_PREPARACION,LISTO,ENTREGADO,CANCELADO }
 @ManyToOne private ConfiguracionOperativa sucursal;
+@com.fasterxml.jackson.annotation.JsonIgnore @ManyToOne private Venta venta;
+public Long getVentaId(){return venta==null?null:venta.getId();}
 @ManyToOne private ConfiguracionOperativa almacen;
 private Boolean reservaActiva;
 @Column(length=80) private String reservaReferencia;

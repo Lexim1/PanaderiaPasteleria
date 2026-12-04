@@ -27,6 +27,7 @@ public class PuntoVentaService {
     private final VentaRepository registros;
     private final ModulosService modulos;
     private final PermisosService permisos;
+    private final PromocionesService promociones;
 
     public record Opcion(Long id, String nombre, Long sucursalId, boolean efectivo, boolean requiereReferencia) {}
     public record ClientePos(Long id, String nombre, String documento) {}
@@ -35,15 +36,20 @@ public class PuntoVentaService {
                         boolean controlaCaja, boolean permiteDescuento, boolean puedeCobrar) {}
     public record SolicitudCotizacion(@NotNull Long sucursalId, Long almacenId,
                                       @NotEmpty @Size(max=100) List<@NotNull @Valid VentaItem> items,
-                                      @NotNull @PositiveOrZero @Digits(integer=9,fraction=2) BigDecimal descuento) {}
+                                      @NotNull @PositiveOrZero @Digits(integer=9,fraction=2) BigDecimal descuento,
+                                      Long clienteId,@Size(max=40) String codigoCupon) {
+        public SolicitudCotizacion(Long sucursalId,Long almacenId,List<VentaItem> items,BigDecimal descuento){this(sucursalId,almacenId,items,descuento,null,null);}
+    }
     public record Cobro(@NotNull @Valid SolicitudCotizacion carrito, @NotNull UUID solicitudId, Long clienteId,
-                        @NotNull Long medioId, Long cajaId, @Size(max=255) String referencia,
+                        Long medioId, Long cajaId, @Size(max=255) String referencia,
                         @Size(max=255) String motivoDescuento,
                         @NotNull @Positive @Digits(integer=9,fraction=2) BigDecimal totalEsperado,
-                        @Positive @Digits(integer=9,fraction=2) BigDecimal efectivoRecibido) {}
+                        @Positive @Digits(integer=9,fraction=2) BigDecimal efectivoRecibido,Boolean credito,java.time.LocalDate vencimiento) {
+        public Cobro(SolicitudCotizacion carrito,UUID solicitudId,Long clienteId,Long medioId,Long cajaId,String referencia,String motivoDescuento,BigDecimal totalEsperado,BigDecimal efectivoRecibido){this(carrito,solicitudId,clienteId,medioId,cajaId,referencia,motivoDescuento,totalEsperado,efectivoRecibido,false,null);}
+    }
     public record Linea(Long productoId, String producto, int cantidad, BigDecimal precio, BigDecimal subtotal) {}
     public record Cotizacion(List<Linea> lineas, BigDecimal subtotal, BigDecimal descuento,
-                             BigDecimal base, BigDecimal impuesto, BigDecimal total) {}
+                             BigDecimal base, BigDecimal impuesto, BigDecimal total,List<PromocionesService.Beneficio> beneficios) {}
     public record VentaPos(Long id, LocalDateTime fecha, String cliente, String sucursal, Venta.Estado estado,
                            BigDecimal total) {}
     public record Ticket(Long id, LocalDateTime fecha, String negocio, String sucursal, String cajero, String cliente,
@@ -107,8 +113,9 @@ public class PuntoVentaService {
             subtotal = subtotal.add(importe);
         }
         var t = ventas.tributoVigente();
-        var calculo = VentaService.calcular(subtotal, d.descuento(), t.getPorcentaje(), t.isIncluido());
-        return new Cotizacion(lineas, subtotal, d.descuento(), calculo.base(), calculo.impuesto(), calculo.total());
+        var beneficio=promociones.calcular(d.items(),d.clienteId(),d.codigoCupon(),d.descuento());
+        var calculo = ventas.calcularConfigurado(subtotal, beneficio.descuento(), t);
+        return new Cotizacion(lineas, subtotal, beneficio.descuento(), calculo.base(), calculo.impuesto(), calculo.total(),beneficio.beneficios());
     }
 
     @Transactional
@@ -128,9 +135,16 @@ public class PuntoVentaService {
             if (!modulos.habilitado(s.ctx.empresaId(), Modulo.CLIENTES)) throw new NegocioException("El módulo de clientes no está habilitado");
             permisos.exigir(s.ctx.usuario(), Modulo.CLIENTES, false);
         }
-        var cotizacion = cotizar(d.carrito());
+        var solicitudCotizacion=new SolicitudCotizacion(d.carrito().sucursalId(),d.carrito().almacenId(),d.carrito().items(),d.carrito().descuento(),d.clienteId(),d.carrito().codigoCupon());
+        var cotizacion = cotizar(solicitudCotizacion);
         if (cotizacion.total().compareTo(d.totalEsperado()) != 0)
             throw new NegocioException("El total cambió. Actualice la cotización antes de cobrar.");
+        if(Boolean.TRUE.equals(d.credito())){
+            if(d.efectivoRecibido()!=null||d.cajaId()!=null)throw new IllegalArgumentException("El crédito sin abono no recibe efectivo ni afecta caja");
+            var venta=ventas.crear(new VentaEntrada(d.clienteId(),d.carrito().sucursalId(),d.carrito().items(),d.carrito().descuento(),d.motivoDescuento(),null,true,d.vencimiento(),d.carrito().codigoCupon()),d.carrito().almacenId());
+            venta.setSolicitudPos(solicitud);venta.setHuellaPos(huella);return ticket(venta,"Crédito · pendiente de pago");
+        }
+        if(d.medioId()==null)throw new IllegalArgumentException("Seleccione el medio de pago");
         var medio = s.configuracion(d.medioId(), ConfiguracionOperativa.Tipo.MEDIO_PAGO);
         boolean efectivo = "EFECTIVO".equalsIgnoreCase(medio.getClase());
         boolean controlaCaja = modulos.habilitado(s.ctx.empresaId(), Modulo.CAJA);
@@ -144,7 +158,7 @@ public class PuntoVentaService {
         }
         if (d.cajaId() != null && !controlaCaja) throw new NegocioException("El módulo de caja no está habilitado");
         var venta = ventas.crear(new VentaEntrada(d.clienteId(), d.carrito().sucursalId(), d.carrito().items(),
-                d.carrito().descuento(), d.motivoDescuento(), new PagoEntrada(d.medioId(), cotizacion.total(), d.referencia(), d.cajaId())),
+                d.carrito().descuento(), d.motivoDescuento(), new PagoEntrada(d.medioId(), cotizacion.total(), d.referencia(), d.cajaId()),false,null,d.carrito().codigoCupon()),
                 d.carrito().almacenId());
         venta.setSolicitudPos(solicitud);
         venta.setHuellaPos(huella);
@@ -171,7 +185,7 @@ public class PuntoVentaService {
         if (!s.ctx.admin() && !venta.getUsuario().equals(s.ctx.usuario().getUsername()))
             throw new NoSuchElementException("Venta no encontrada");
         String medio = s.listar(PagoOperacion.class).stream().filter(p -> p.getVenta() != null && p.getVenta().getId().equals(venta.getId()))
-                .map(p -> p.getMedio().getNombre()).findFirst().orElse("Sin medio registrado");
+                .map(p -> p.getMedio().getNombre()).findFirst().orElse(venta.isCredito()?"Crédito · pendiente de pago":"Sin medio registrado");
         return ticket(venta, medio);
     }
 

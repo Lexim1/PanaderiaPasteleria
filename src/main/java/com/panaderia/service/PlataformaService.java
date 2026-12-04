@@ -172,10 +172,10 @@ public class PlataformaService {
         auditoria.registrar(su.getUsername(), "CUENTA", "CREAR_ADMIN_INICIAL", e, "Administrador principal " + username + " creado con contraseña temporal (solo se guarda su hash)");
         boolean correoEnviado = false;
         if (u.getCorreoRecuperacion() != null) {
-            correo.enviar(u.getCorreoRecuperacion(), "Acceso inicial a la plataforma",
+            var resultadoCorreo=correo.enviar(u.getCorreoRecuperacion(), "Acceso inicial a la plataforma",
                     "Se creó su cuenta de administrador para " + e.getRazonSocial() + ". Usuario: " + username
                             + ". El proveedor le entregará la contraseña temporal por un canal seguro. En su primer ingreso deberá cambiarla y verificar un correo de recuperación.");
-            correoEnviado = true;
+            correoEnviado = resultadoCorreo==ServicioCorreo.Resultado.ACEPTADO_SMTP;
         }
         var r = new LinkedHashMap<String, Object>(vistaUsuario(u));
         r.put("claveTemporal", temporal);

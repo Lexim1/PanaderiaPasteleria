@@ -110,8 +110,10 @@ public class ExistenciasService {
 
     private List<LoteInventario> lotesVigentes(ExistenciaAlmacen e) {
         var hoy = LocalDate.now();
+        boolean fefo=operaciones.listar(PoliticaNegocio.class,ctx.empresaId()).stream().findFirst().map(PoliticaNegocio::isFefo).orElse(true);
         return lotes.findByEmpresaIdAndExistenciaIdOrderByVencimientoAscIdAsc(ctx.empresaId(), e.getId()).stream()
-                .filter(l -> l.getCantidad().signum() > 0 && !l.getVencimiento().isBefore(hoy)).toList();
+                .filter(l -> l.getCantidad().signum() > 0 && !l.getVencimiento().isBefore(hoy))
+                .sorted(fefo?Comparator.comparing(LoteInventario::getVencimiento).thenComparing(LoteInventario::getId):Comparator.comparing(LoteInventario::getCreado).thenComparing(LoteInventario::getId)).toList();
     }
 
     public void mover(Articulo articulo, ConfiguracionOperativa ubicacion, BigDecimal delta, DatosLote datosLote,
@@ -238,6 +240,15 @@ public class ExistenciasService {
         articulo.saldo(validarSaldo(articulo, articulo.saldo().add(cantidad)));
     }
 
+    public void devolverParcial(Articulo articulo,int cantidad,int devueltaAntes,String referencia,String motivo){
+        var origen=movimientos(referencia).stream().filter(m->m.getDiferencia().signum()<0&&mismoArticulo(m.getExistencia(),articulo)).toList();
+        if(origen.isEmpty()){mover(articulo,null,BigDecimal.valueOf(cantidad),null,DEVOLUCION,motivo,referencia+":PARCIAL");return;}
+        int omitir=devueltaAntes,faltante=cantidad;
+        for(var m:origen){int consumida=m.getDiferencia().negate().intValueExact();int salto=Math.min(omitir,consumida);omitir-=salto;int recuperar=Math.min(faltante,consumida-salto);
+            if(recuperar>0){aplicar(m.getExistencia(),m.getLote(),BigDecimal.valueOf(recuperar),DEVOLUCION,motivo,referencia+":PARCIAL");faltante-=recuperar;}if(faltante==0)break;}
+        if(faltante>0)throw new NegocioException("La devolución supera las salidas originales");
+        articulo.saldo(validarSaldo(articulo,articulo.saldo().add(BigDecimal.valueOf(cantidad))));
+    }
     private static boolean mismoArticulo(ExistenciaAlmacen e, Articulo a) {
         return a.producto() == null ? e.getInsumo() != null && e.getInsumo().getId().equals(a.id())
                 : e.getProducto() != null && e.getProducto().getId().equals(a.id());

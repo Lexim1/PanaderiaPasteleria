@@ -38,6 +38,7 @@ public class CuentaService {
     private final ServicioCorreo correo;
     private final AccesoService accesos;
     private final AuditoriaGlobalService global;
+    private final SesionesCuenta sesiones;
     @Value("${app.correo.exponer-codigo:false}") private boolean exponerCodigo;
     @Value("${app.seguridad.codigo-minutos:15}") private int minutosCodigo;
     @Value("${app.baja.motivo-obligatorio:false}") private boolean motivoBajaObligatorio;
@@ -47,6 +48,7 @@ public class CuentaService {
     @Transactional(noRollbackFor = NegocioException.class)
     public Map<String, Object> solicitarVerificacionCorreo(CorreoEntrada d) {
         var u = ctx.usuario();
+        if (u.claveAdministrada()) throw new AccessDeniedException("Su contraseña la gestiona el administrador de su empresa; no necesita verificar un correo para operar");
         String destino = normalizar(d.correo());
         usuarios.findByCorreoRecuperacionIgnoreCaseAndCorreoVerificadoTrue(destino).stream()
                 .filter(x -> !x.getId().equals(u.getId())).findAny()
@@ -54,17 +56,19 @@ public class CuentaService {
         if (tokens.countByUsuarioIdAndTipoAndCreadoAfter(u.getId(), TokenSeguridad.Tipo.VERIFICAR_CORREO, LocalDateTime.now().minusHours(1)) >= MAX_CODIGOS_POR_HORA)
             throw new NegocioException("Demasiadas solicitudes de código; intente nuevamente en una hora");
         String codigo = emitir(u, TokenSeguridad.Tipo.VERIFICAR_CORREO, destino);
-        correo.enviar(destino, "Código de verificación de correo",
-                "Su código para verificar el correo de recuperación es " + codigo + ". Vence en " + minutosCodigo + " minutos. Si no lo solicitó, ignore este mensaje.");
+        var envio=correo.enviar(destino, "Código de verificación de correo",
+                encabezado(u)+"Su código para verificar el correo de recuperación es " + codigo + ". Vence en " + minutosCodigo + " minutos. Si no lo solicitó, ignore este mensaje.");
+        if(envio==ServicioCorreo.Resultado.FALLIDO){tokens.invalidar(u.getId(),TokenSeguridad.Tipo.VERIFICAR_CORREO);throw new NegocioException("No se pudo enviar el código. Revise la configuración de correo o intente más tarde.");}
         var r = new LinkedHashMap<String, Object>();
         r.put("mensaje", "Se envió un código de verificación a " + destino + ". Vence en " + minutosCodigo + " minutos.");
-        if (exponerCodigo) r.put("codigoDemo", codigo);
+        if (correo.permiteCodigoDemo(exponerCodigo)) r.put("codigoDemo", codigo);
         return r;
     }
 
     @Transactional(noRollbackFor = NegocioException.class)
     public Map<String, Object> verificarCorreo(CodigoEntrada d) {
         var u = ctx.usuario();
+        if (u.claveAdministrada()) throw new AccessDeniedException("Su contraseña la gestiona el administrador de su empresa");
         var t = tokens.findFirstByUsuarioIdAndTipoAndUsadoFalseOrderByIdDesc(u.getId(), TokenSeguridad.Tipo.VERIFICAR_CORREO)
                 .orElseThrow(() -> new NegocioException("No hay una verificación pendiente; solicite un nuevo código"));
         comprobar(t, d.codigo());
@@ -87,7 +91,8 @@ public class CuentaService {
         r.put("cambioClavePendiente", u.isCambioClavePendiente());
         r.put("correoRecuperacion", u.getCorreoRecuperacion());
         r.put("correoVerificado", u.isCorreoVerificado());
-        r.put("requiereCorreo", u.isRequiereCorreo());
+        r.put("requiereCorreo", !u.claveAdministrada() && u.isRequiereCorreo());
+        r.put("claveAdministrada", u.claveAdministrada());
         r.put("ultimoAcceso", u.getUltimoAcceso());
         return r;
     }
@@ -104,13 +109,14 @@ public class CuentaService {
         if (coincidencias.size() != 1) return r;
         var u = coincidencias.get(0);
         boolean cuentaVigente = u.isActivo() && (u.getEmpresa() == null || u.getEmpresa().isEstado());
-        if (!cuentaVigente) return r;
+        if (!cuentaVigente || u.claveAdministrada()) return r;
         if (tokens.countByUsuarioIdAndTipoAndCreadoAfter(u.getId(), TokenSeguridad.Tipo.RECUPERAR_CLAVE, LocalDateTime.now().minusHours(1)) >= MAX_CODIGOS_POR_HORA) return r;
         String codigo = emitir(u, TokenSeguridad.Tipo.RECUPERAR_CLAVE, destino);
-        correo.enviar(destino, "Recuperación de contraseña",
-                "Su código de recuperación es " + codigo + ". Vence en " + minutosCodigo + " minutos y solo puede usarse una vez. Si no lo solicitó, ignore este mensaje.");
-        accesos.registrar(u, Evento.RECUPERACION_SOLICITADA, null, "Código enviado al correo verificado");
-        if (exponerCodigo) r.put("codigoDemo", codigo);
+        var envio=correo.enviar(destino, "Recuperación de contraseña",
+                encabezado(u)+"Su código de recuperación es " + codigo + ". Vence en " + minutosCodigo + " minutos y solo puede usarse una vez. Si no lo solicitó, ignore este mensaje.");
+        if(envio==ServicioCorreo.Resultado.FALLIDO){tokens.invalidar(u.getId(),TokenSeguridad.Tipo.RECUPERAR_CLAVE);return r;}
+        accesos.registrar(u, Evento.RECUPERACION_SOLICITADA, null, "Código de recuperación preparado para el correo verificado");
+        if (correo.permiteCodigoDemo(exponerCodigo)) r.put("codigoDemo", codigo);
         return r;
     }
 
@@ -119,6 +125,7 @@ public class CuentaService {
         var coincidencias = usuarios.findByCorreoRecuperacionIgnoreCaseAndCorreoVerificadoTrue(normalizar(d.correo()));
         if (coincidencias.size() != 1) throw new NegocioException(CODIGO_INVALIDO);
         var u = coincidencias.get(0);
+        if (u.claveAdministrada()) throw new NegocioException(CODIGO_INVALIDO);
         var t = tokens.findFirstByUsuarioIdAndTipoAndUsadoFalseOrderByIdDesc(u.getId(), TokenSeguridad.Tipo.RECUPERAR_CLAVE)
                 .orElseThrow(() -> new NegocioException(CODIGO_INVALIDO));
         comprobar(t, d.codigo());
@@ -222,10 +229,32 @@ public class CuentaService {
 
     @Transactional
     public Map<String, Object> restablecerClave(Long usuarioId) {
+        return restablecerClave(usuarioId, null);
+    }
+
+    @Transactional
+    public Map<String, Object> restablecerClave(Long usuarioId, ClaveAdministradaEntrada d) {
         s.iniciar();
+        if (ctx.usuario().getRol() != Usuario.Rol.ADMIN) throw new AccessDeniedException("Solo el administrador puede definir las contraseñas del personal");
         var u = deMiEmpresa(usuarioId);
         if (u.getId().equals(ctx.usuario().getId())) throw new NegocioException("Use el cambio de contraseña para su propia cuenta");
         if (u.isPrincipal()) throw new NegocioException("La contraseña del administrador principal solo la restablece el proveedor");
+        if (u.claveAdministrada()) {
+            validarClaveAdministrada(d == null ? null : d.nueva(), d == null ? null : d.confirmacion());
+            u.setPassword(encoder.encode(d.nueva()));
+            u.setCambioClavePendiente(false);
+            u.setRequiereCorreo(false);
+            u.setClaveActualizadaEn(LocalDateTime.now());
+            u.setIntentosFallidos(0);
+            u.setBloqueadoHasta(null);
+            tokens.invalidar(u.getId(), TokenSeguridad.Tipo.RECUPERAR_CLAVE);
+            tokens.invalidar(u.getId(), TokenSeguridad.Tipo.VERIFICAR_CORREO);
+            sesiones.invalidarTrasConfirmar(u.getUsername());
+            s.auditar("USUARIOS", "DEFINIR_CLAVE_PERSONAL", u.getId(), "Contraseña definida por el administrador; sin registrar su contenido");
+            accesos.registrar(u, Evento.CLAVE_CAMBIADA, null, "Contraseña definida por el administrador de la empresa");
+            return Map.of("id", u.getId(), "username", u.getUsername(), "mensaje", "Contraseña actualizada. Entregue la nueva contraseña por un canal privado; el usuario ya puede ingresar.");
+        }
+        if (d != null && d.nueva() != null) throw new NegocioException("Para un administrador se genera una contraseña temporal que debe cambiar él mismo");
         String temporal = temporal();
         u.setPassword(encoder.encode(temporal));
         u.setCambioClavePendiente(true);
@@ -251,6 +280,12 @@ public class CuentaService {
     }
 
     // ---------- Utilidades ----------
+
+    public static void validarClaveAdministrada(String nueva, String confirmacion) {
+        if (nueva == null || nueva.isBlank() || nueva.length() < 10 || nueva.length() > 72 || nueva.getBytes(StandardCharsets.UTF_8).length > 72)
+            throw new IllegalArgumentException("La contraseña debe tener de 10 a 72 caracteres y un máximo de 72 bytes UTF-8");
+        if (!nueva.equals(confirmacion)) throw new IllegalArgumentException("Las contraseñas no coinciden");
+    }
 
     public static String temporal() {
         byte[] bytes = new byte[18];
@@ -293,6 +328,7 @@ public class CuentaService {
         }
     }
 
+    private static String encabezado(Usuario u){return "Plataforma de panaderías\nEmpresa: "+(u.getEmpresa()==null?"Administración de la plataforma":u.getEmpresa().getRazonSocial())+"\nUsuario: "+u.getUsername()+"\n\n";}
     private static String normalizar(String correo) {
         return correo.trim().toLowerCase(Locale.ROOT);
     }

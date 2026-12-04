@@ -10,4 +10,5 @@ public class Auditoria extends RegistroEmpresa {
 @Column(nullable=false) private String usuario,modulo,accion;
 private Long registroId;
 @Column(length=2000) private String detalle;
+@JsonIgnore @Column(columnDefinition="longtext") private String estadoAnterior,estadoActual;
 }

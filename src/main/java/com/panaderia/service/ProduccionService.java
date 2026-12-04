@@ -20,6 +20,7 @@ public class ProduccionService {
     private final OperacionSoporte s;
     private final UsuarioRepository usuarios;
     private final PedidoRepository pedidos;
+    private final JornadaService jornadas;
 
     public record Asignacion(@NotNull Long trabajadorId, Long equipoId, Long almacenOrigenId, Long almacenDestinoId) {}
     public record DesdePedido(@NotNull Long recetaId, @NotNull Long trabajadorId, Long equipoId,
@@ -103,6 +104,7 @@ public class ProduccionService {
         orden.setResponsable(datos.responsable());
         orden.setRecurso(datos.recurso());
         configurar(orden, datos.trabajadorId(), datos.equipoId(), datos.almacenOrigenId(), datos.almacenDestinoId(), null);
+        jornadas.abierta(orden.getFecha(),orden.getSucursal()==null?null:orden.getSucursal().getId());
         if (orden.getResponsable() == null || orden.getResponsable().isBlank()) throw new IllegalArgumentException("Indique el responsable de la orden");
         s.nuevo(orden);
         s.auditar("PRODUCCION", "CREAR", orden.getId(), "Orden manual; cantidad=" + datos.cantidad());
@@ -129,6 +131,7 @@ public class ProduccionService {
         orden.setFecha(pedido.getFechaEntrega() == null ? LocalDate.now() : pedido.getFechaEntrega().toLocalDate());
         Long sucursalId = pedido.getSucursal() == null ? null : pedido.getSucursal().getId();
         configurar(orden, datos.trabajadorId(), datos.equipoId(), datos.almacenOrigenId(), datos.almacenDestinoId(), sucursalId);
+        jornadas.abierta(orden.getFecha(),orden.getSucursal()==null?null:orden.getSucursal().getId());
         s.nuevo(orden);
         s.auditar("PRODUCCION", "GENERAR_DESDE_PEDIDO", orden.getId(), "Pedido #" + id);
         return orden;
@@ -278,6 +281,7 @@ public class ProduccionService {
     public OrdenProduccion finalizar(Long id, ResultadoProduccion datos) {
         s.iniciar(PRODUCCION, PANADERO);
         var orden = s.bloquear(OrdenProduccion.class, id);
+        jornadas.abierta(orden.getFecha(),orden.getSucursal()==null?null:orden.getSucursal().getId());
         validarAcceso(orden);
         if (orden.getEstado() != OrdenProduccion.Estado.EN_PROCESO) throw new NegocioException("La orden debe estar en proceso");
         if ((long)datos.conforme() + datos.defectuosa() != orden.getCantidad())

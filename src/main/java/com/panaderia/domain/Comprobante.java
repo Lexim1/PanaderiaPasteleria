@@ -13,4 +13,9 @@ private long numero;
 private String estado="EMITIDO_LOCAL",motivoAnulacion,usuario;
 private String clienteNombre,clienteDocumento;
 @Column(precision=14,scale=2) private BigDecimal subtotal,descuento,baseImponible,impuesto,total;
+// Fotografía de los datos al emitir: posteriores cambios de catálogo o cliente no la modifican.
+private String emisorRuc,emisorNombre,emisorComercial,sucursalNombre,emisorDireccion,clienteDireccion;
+@Column(length=64) private String huellaContenido;
+@ElementCollection(fetch=FetchType.EAGER) @CollectionTable(name="detalle_comprobante",joinColumns=@JoinColumn(name="comprobante_id"))
+@OrderColumn(name="posicion") private List<LineaComprobante> lineas=new ArrayList<>();
 }

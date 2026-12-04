@@ -26,7 +26,7 @@ public class OperacionSoporte {
         var u=ctx.usuario();
         if(!u.isActivo() || u.getEmpresa()==null || !u.getEmpresa().isEstado() || u.isCambioClavePendiente())
             throw new AccessDeniedException("Cuenta no habilitada; cambie su contraseña si corresponde");
-        if(u.isRequiereCorreo() && !u.isCorreoVerificado())
+        if(!u.claveAdministrada() && u.isRequiereCorreo() && !u.isCorreoVerificado())
             throw new AccessDeniedException("Verifique su correo de recuperación antes de operar (POST /api/gestion/correo-recuperacion)");
         if(u.getRol()!=Usuario.Rol.ADMIN && Arrays.stream(roles).noneMatch(r->r==u.getRol()))
             throw new AccessDeniedException("Operación no autorizada para su rol");
@@ -58,6 +58,9 @@ public class OperacionSoporte {
         int anterior = p.getStock();
         existencias.devolver(ExistenciasService.Articulo.de(p), BigDecimal.valueOf(cantidad), referencia, motivo);
         movimientoProducto(p, anterior, motivo);
+    }
+    public void devolverParcialProducto(Producto p,int cantidad,int previa,String referencia,String motivo){
+        int anterior=p.getStock();existencias.devolverParcial(ExistenciasService.Articulo.de(p),cantidad,previa,referencia,motivo);movimientoProducto(p,anterior,motivo);
     }
     private void movimientoProducto(Producto p, int anterior, String motivo) {
         var m=new MovimientoProducto();m.setProducto(p);m.setCantidad(p.getStock()-anterior);m.setStockAnterior(anterior);

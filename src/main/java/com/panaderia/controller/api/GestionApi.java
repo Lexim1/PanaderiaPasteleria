@@ -57,7 +57,7 @@ public class GestionApi {
     @GetMapping("/{modulo}") public List<? extends RegistroEmpresa> listar(@PathVariable String modulo,@RequestParam(required=false) String q,@RequestParam(required=false) Boolean activo,@RequestParam(required=false) LocalDate desde,@RequestParam(required=false) LocalDate hasta){
         if(desde!=null&&hasta!=null&&hasta.isBefore(desde))throw new IllegalArgumentException("Rango de fechas inválido");
         List<? extends RegistroEmpresa> datos = modulo.equals("produccion") ? produccion.ordenes() : s.listar(tipo(modulo));
-        return datos.stream().filter(this::visibleParaCajero).filter(r->activo==null||r.isActivo()==activo).filter(r->desde==null||!r.getCreado().toLocalDate().isBefore(desde)).filter(r->hasta==null||!r.getCreado().toLocalDate().isAfter(hasta)).filter(r->{if(q==null||q.isBlank())return true;String texto=r instanceof Cliente c?c.getNombre()+" "+c.getDocumento()+" "+c.getContacto():r instanceof Proveedor p?p.getNombre()+" "+p.getDocumento():r instanceof Comprobante c?c.getSerie().getSerie()+" "+c.getNumero()+" "+c.getClienteNombre()+" "+c.getEstado():r.getId().toString();return texto.toLowerCase(Locale.ROOT).contains(q.toLowerCase(Locale.ROOT));}).toList();
+        return datos.stream().filter(this::visibleParaCajero).filter(r->activo==null||r.isActivo()==activo).filter(r->desde==null||!r.getCreado().toLocalDate().isBefore(desde)).filter(r->hasta==null||!r.getCreado().toLocalDate().isAfter(hasta)).filter(r->{if(q==null||q.isBlank())return true;String texto=r instanceof Cliente c?c.getNombre()+" "+c.getDocumento()+" "+c.getContacto():r instanceof Proveedor p?p.getNombre()+" "+p.getDocumento():r instanceof Comprobante c?c.getSerie().getSerie()+" "+c.getNumero()+" "+c.getClienteNombre()+" "+c.getEstado():r instanceof ConfiguracionOperativa c?c.getId()+" "+c.getNombre()+" "+c.getTipo()+" "+Objects.toString(c.getAbreviatura(),""):r instanceof Receta c?c.getId()+" "+c.getProducto().getNombre()+" "+Objects.toString(c.getNombre(),""):r.getId().toString();return texto.toLowerCase(Locale.ROOT).contains(q.toLowerCase(Locale.ROOT));}).toList();
     }
     @GetMapping("/{modulo}/{id}") public RegistroEmpresa obtener(@PathVariable String modulo,@PathVariable Long id){
         var registro=s.obtener(tipo(modulo),id);
@@ -79,6 +79,9 @@ public class GestionApi {
     @GetMapping("/empresa") public Empresa empresa(){s.permiso();return s.ctxUsuarioEmpresa();}
     @PutMapping("/empresa") @Transactional public Empresa empresaEditar(@Valid @RequestBody EmpresaEntrada d){return maestros.empresa(d);}
     @GetMapping("/usuarios") public List<Map<String,Object>> usuarios(){return maestros.usuarios();}
+    @GetMapping("/usuarios/{id}") public Map<String,Object> usuarioDetalle(@PathVariable Long id){return maestros.consultarUsuario(id);}
+    @DeleteMapping("/usuarios/{id}") @ResponseStatus(HttpStatus.NO_CONTENT) @Transactional
+    public void usuarioEliminar(@PathVariable Long id){maestros.desactivarUsuario(id);}
     @PostMapping("/usuarios") @ResponseStatus(HttpStatus.CREATED) @Transactional public Map<String,Object> usuario(@Valid @RequestBody UsuarioEntrada d){return maestros.usuario(null,d);}
     @PutMapping("/usuarios/{id}") @Transactional public Map<String,Object> usuarioEditar(@PathVariable Long id,@Valid @RequestBody UsuarioEntrada d){return maestros.usuario(id,d);}
     @PostMapping("/clave") @ResponseStatus(HttpStatus.NO_CONTENT) @Transactional public void clave(@Valid @RequestBody ClaveEntrada d){maestros.cambiarClave(d);}

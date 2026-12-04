@@ -20,6 +20,7 @@ public class PedidoService {
     private final EmpresaContexto ctx;
     private final OperacionSoporte s;
     private final ExistenciasService existencias;
+    private final NotificacionesPedidoService notificaciones;
 
     public List<Pedido> listar() { return pedidos.findByEmpresaIdOrderByFechaCreacionDesc(ctx.empresaId()); }
 
@@ -44,6 +45,16 @@ public class PedidoService {
     @Transactional
     public Pedido crear(PedidoDto d) {
         s.iniciar(CAJERO);
+        var pedido = preparar(d);
+        boolean reserva = !Boolean.FALSE.equals(d.reservarStock());
+        if (reserva) reservar(pedido);
+        var guardado = pedidos.save(pedido);
+        notificaciones.cambio(guardado,"Registrado");
+        s.auditar("PEDIDOS", "CREAR", guardado.getId(), reserva ? "Con reserva de existencias" : "Encargo para producción");
+        return guardado;
+    }
+
+    private Pedido preparar(PedidoDto d) {
         if (d.modalidad() == Pedido.Modalidad.DELIVERY && (d.direccionEntrega() == null || d.direccionEntrega().isBlank()))
             throw new IllegalArgumentException("La dirección es obligatoria para modalidad DELIVERY");
         if (d.items() == null || d.items().isEmpty()) throw new IllegalArgumentException("Debe incluir al menos un producto");
@@ -88,10 +99,53 @@ public class PedidoService {
             total = total.add(detalle.getSubtotal());
         }
         pedido.setTotal(total);
-        if (reserva) reservar(pedido);
-        var guardado = pedidos.save(pedido);
-        s.auditar("PEDIDOS", "CREAR", guardado.getId(), reserva ? "Con reserva de existencias" : "Encargo para producción");
-        return guardado;
+        return pedido;
+    }
+
+    @Transactional
+    public PedidoRespuesta editar(Long id, PedidoDto datos) {
+        s.iniciar(CAJERO);
+        pedidos.bloquear(id, ctx.empresaId()).orElseThrow(() -> new NoSuchElementException("Pedido no encontrado"));
+        var pedido = obtener(id);
+        if (pedido.getEstado() != Pedido.Estado.PENDIENTE
+                || (pedido.getAnticipo() != null && pedido.getAnticipo().signum() > 0))
+            throw new NegocioException("Solo se edita un pedido pendiente sin anticipos");
+        var nuevo = preparar(datos);
+        liberarReserva(pedido, "Edición de pedido #" + id);
+        pedido.setNombreCliente(nuevo.getNombreCliente());
+        pedido.setContacto(nuevo.getContacto());
+        pedido.setModalidad(nuevo.getModalidad());
+        pedido.setDireccionEntrega(nuevo.getDireccionEntrega());
+        pedido.setFechaEntrega(nuevo.getFechaEntrega());
+        pedido.setPersonalizacion(nuevo.getPersonalizacion());
+        pedido.setSucursal(nuevo.getSucursal());
+        pedido.setAlmacen(nuevo.getAlmacen());
+        pedido.setTotal(nuevo.getTotal());
+        pedido.getDetalles().clear();
+        for (var detalle : nuevo.getDetalles()) {
+            detalle.setPedido(pedido);
+            pedido.getDetalles().add(detalle);
+        }
+        if (!Boolean.FALSE.equals(datos.reservarStock())) reservar(pedido);
+        s.auditar("PEDIDOS", "EDITAR", id, "Pedido pendiente actualizado");
+        return PedidoRespuesta.desde(pedidos.saveAndFlush(pedido));
+    }
+
+    @Transactional
+    public void eliminar(Long id) {
+        s.iniciar();
+        pedidos.bloquear(id, ctx.empresaId()).orElseThrow(() -> new NoSuchElementException("Pedido no encontrado"));
+        if (obtener(id).getEstado() != Pedido.Estado.CANCELADO) cambiarEstado(id, Pedido.Estado.CANCELADO);
+    }
+
+    void liberarParaVenta(Pedido p){liberarReserva(p,"Reserva aplicada a venta del pedido #"+p.getId());}
+    private void liberarReserva(Pedido pedido, String motivo) {
+        if (Boolean.FALSE.equals(pedido.getReservaActiva())) return;
+        var cantidades = new TreeMap<Long,Integer>();
+        for (var d : pedido.getDetalles()) cantidades.merge(d.getProducto().getId(), d.getCantidad(), Math::addExact);
+        cantidades.forEach((producto, cantidad) -> s.devolverProducto(s.producto(producto), cantidad,
+                pedido.getReservaReferencia(), motivo));
+        pedido.setReservaActiva(false);
     }
 
     private void reservar(Pedido p) {
@@ -128,19 +182,15 @@ public class PedidoService {
         };
         if (!permitido) throw new NegocioException("Transición inválida de " + pedido.getEstado() + " a " + nuevo);
         if (nuevo == Pedido.Estado.CANCELADO) {
+            if(pedido.getVenta()!=null)throw new NegocioException("Pedido facturado: gestione la devolución de la venta");
             if (!ctx.admin()) throw new AccessDeniedException("Solo ADMIN puede cancelar pedidos");
             if (pedido.getAnticipo() != null && pedido.getAnticipo().signum() > 0)
                 throw new NegocioException("Pedido con anticipo: requiere devolución antes de cancelar");
-            if (!Boolean.FALSE.equals(pedido.getReservaActiva())) {
-                var cantidades = new TreeMap<Long,Integer>();
-                for (var d : pedido.getDetalles()) cantidades.merge(d.getProducto().getId(), d.getCantidad(), Math::addExact);
-                cantidades.forEach((producto, cantidad) -> s.devolverProducto(s.producto(producto), cantidad,
-                        pedido.getReservaReferencia(), "Cancelación pedido #" + id));
-                pedido.setReservaActiva(false);
-            }
+            liberarReserva(pedido, "Cancelación pedido #" + id);
         }
         if (nuevo == Pedido.Estado.LISTO && Boolean.FALSE.equals(pedido.getReservaActiva())) reservar(pedido);
         pedido.setEstado(nuevo);
+        notificaciones.cambio(pedido,"Estado: "+nuevo);
         s.auditar("PEDIDOS", "ESTADO", id, nuevo.name());
         return pedido;
     }

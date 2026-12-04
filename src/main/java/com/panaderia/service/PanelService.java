@@ -52,6 +52,10 @@ public class PanelService {
                 gestion("Caja", "cajas", Modulo.CAJA), gestion("Clientes", "clientes", Modulo.CLIENTES),
                 new Enlace("Pedidos", "/pedidos", Modulo.PEDIDOS), gestion("Encargos y anticipos", "encargos", Modulo.PEDIDOS),
                 gestion("Comprobantes locales", "comprobantes", Modulo.FACTURACION));
+        if(rol==ADMIN||rol==CAJERO)agregar(grupos,"Seguimiento comercial",
+                new Enlace("Cuenta corriente","/cuentas-cobrar",Modulo.VENTAS),new Enlace("Devoluciones","/devoluciones",Modulo.VENTAS),
+                new Enlace("Avisos de pedidos","/notificaciones-pedidos",Modulo.PEDIDOS));
+        if(rol==ADMIN||rol==CAJERO||rol==REPARTIDOR)agregar(grupos,"Reparto",new Enlace("Despacho y entregas","/delivery",Modulo.DELIVERY));
         if (rol == ADMIN || rol == ALMACEN || rol == COMPRADOR) agregar(grupos, "Abastecimiento",
                 new Enlace("Existencias y almacenes", "/inventario", Modulo.INVENTARIO),
                 new Enlace("Insumos", "/insumos", Modulo.INSUMOS), gestion("Proveedores", "proveedores", Modulo.PROVEEDORES),
@@ -60,9 +64,13 @@ public class PanelService {
                 new Enlace("Taller y órdenes", "/taller", Modulo.PRODUCCION),
                 gestion("Recetas", "recetas", Modulo.RECETAS));
         if (rol == ADMIN || rol == PRODUCCION || rol == ALMACEN) agregar(grupos, "Control de mermas", gestion("Mermas", "mermas", Modulo.INVENTARIO));
+        if(rol==ADMIN||rol==PRODUCCION)agregar(grupos,"Cierre de producción",new Enlace("Sobrantes y reaprovechamiento","/sobrantes",Modulo.INVENTARIO),new Enlace("Jornadas","/jornadas",Modulo.PRODUCCION));
         if (rol != REPARTIDOR) agregar(grupos, "Catálogo", new Enlace("Productos", "/catalogo", Modulo.CATALOGO));
         if (rol == ADMIN) agregar(grupos, "Administración",
-                gestion("Configuración", "configuracion", Modulo.CONFIGURACION), gestion("Personal y permisos", "usuarios", Modulo.USUARIOS),
+                new Enlace("Promociones y cupones","/promociones",Modulo.DESCUENTOS),new Enlace("Gastos","/gastos",Modulo.CAJA),
+                new Enlace("Conciliación digital","/conciliacion",Modulo.CAJA),new Enlace("Libro gerencial","/libro-mayor",Modulo.REPORTES),
+                new Enlace("Políticas del negocio","/politicas",Modulo.CONFIGURACION),
+                gestion("Categorías de producto", "categorias", Modulo.CONFIGURACION), gestion("Unidades de medida", "unidades", Modulo.CONFIGURACION), gestion("Configuración", "configuracion", Modulo.CONFIGURACION), gestion("Personal y permisos", "usuarios", Modulo.USUARIOS),
                 gestion("Impuestos", "tributacion", Modulo.TRIBUTACION), gestion("Series locales", "series", Modulo.FACTURACION),
                 new Enlace("Reportes y exportaciones", "/reportes/exportacion", Modulo.REPORTES),
                 gestion("Auditoría", "auditoria", Modulo.AUDITORIA), gestion("Empresa", "empresa", Modulo.CONFIGURACION));
@@ -109,7 +117,10 @@ public class PanelService {
             }
             var ultimo = puntos.get(puntos.size() - 1);
             indicadores.add(new Indicador("Ventas de hoy", String.valueOf(ultimo.ventas()), "Confirmadas"));
-            indicadores.add(new Indicador("Ingresos de hoy", "S/ " + ultimo.ingresos().setScale(2, RoundingMode.HALF_UP), "Ventas confirmadas"));
+            indicadores.add(new Indicador("Ventas brutas de hoy", "S/ " + ultimo.ingresos().setScale(2, RoundingMode.HALF_UP), "Antes de devoluciones; incluye crédito"));
+            var porCobrar=s.listar(Venta.class).stream().filter(v->v.isCredito()&&v.getEstado()==Venta.Estado.CONFIRMADA)
+                    .filter(v->rol==ADMIN||v.getUsuario().equals(usuario.getUsername())).map(CobrosService::saldo).reduce(BigDecimal.ZERO,BigDecimal::add);
+            indicadores.add(new Indicador("Por cobrar","S/ "+porCobrar.setScale(2,RoundingMode.HALF_UP),"Saldo pendiente de ventas al crédito"));
         }
         if ((rol == ADMIN || rol == ALMACEN) && habilitado(Modulo.INVENTARIO)) {
             s.productos.findByEmpresaId(s.ctx.empresaId()).stream()

@@ -28,13 +28,13 @@ public class CatalogoService {
     private final ImagenProductoRepository imagenes;
 
     public record Ficha(Long id, String codigo, String nombre, String etiqueta, String categoria, Long categoriaId,
-                        String unidadVenta, String descripcion, String alergenos, String presentacion, Long padreId,
+                        String unidadVenta, Long unidadVentaId, String descripcion, String alergenos, String presentacion, Long padreId,
                         BigDecimal precio, int stock, Integer stockMinimo, boolean activo, Long imagenId,
                         Producto.Tipo tipo, Integer vidaUtilDias, boolean controlaLote) {}
     public record DatosFicha(Long categoriaId, @Size(max=1000) String descripcion, @Size(max=255) String alergenos,
                             @PositiveOrZero Integer stockMinimo) {}
     public record Variante(@NotBlank @Size(max=80) String codigo, @NotBlank @Size(max=60) String presentacion,
-                           @NotBlank @Size(max=40) String unidadVenta,
+                           @Size(max=100) String unidadVenta, Long unidadVentaId,
                            @NotNull @DecimalMin("0.01") @Digits(integer=10,fraction=2) BigDecimal precio) {}
 
     public List<Ficha> listar() {
@@ -51,7 +51,7 @@ public class CatalogoService {
         var categoria = p.getCategoriaRegistro();
         return new Ficha(p.getId(), p.getCodigo(), p.getNombre(), p.etiqueta(),
                 categoria == null ? p.getCategoria() : categoria.getNombre(), categoria == null ? null : categoria.getId(),
-                p.getUnidadVenta(), p.getDescripcion(), p.getAlergenos(), p.getPresentacion(), padreId,
+                p.getUnidadVenta(),p.getUnidadVentaRegistro()==null?null:p.getUnidadVentaRegistro().getId(), p.getDescripcion(), p.getAlergenos(), p.getPresentacion(), padreId,
                 p.getPrecio(), p.getStock(), p.getStockMinimo(), p.isActivo(), foto,
                 p.getTipo(), p.getVidaUtilDias(), p.isControlaLote());
     }
@@ -64,7 +64,7 @@ public class CatalogoService {
             var categoria = s.configuracion(d.categoriaId(), ConfiguracionOperativa.Tipo.CATEGORIA);
             producto.setCategoriaRegistro(categoria);
             producto.setCategoria(categoria.getNombre());
-        } else producto.setCategoriaRegistro(null);
+        } else if(producto.getCategoriaRegistro()==null)throw new NegocioException("Seleccione una categoría registrada por el administrador");
         producto.setDescripcion(d.descripcion());
         producto.setAlergenos(d.alergenos());
         producto.setStockMinimo(d.stockMinimo());
@@ -83,7 +83,7 @@ public class CatalogoService {
                         && d.presentacion().trim().equalsIgnoreCase(p.getPresentacion())))
             throw new NegocioException("Esa presentación ya está registrada para este producto");
         var producto = productos.guardarApi(new ProductoApiEntrada(d.codigo().trim(), padre.getNombre(),
-                padre.getCategoria(), d.unidadVenta().trim(), d.precio(), true, null), null);
+                padre.getCategoriaRegistro()==null?padre.getCategoria():null, d.unidadVenta(), d.precio(), true, padre.getCategoriaRegistro()==null?null:padre.getCategoriaRegistro().getId(), d.unidadVentaId(),null,null), null);
         producto.setProductoPadre(padre);
         producto.setPresentacion(d.presentacion().trim());
         producto.setCategoriaRegistro(padre.getCategoriaRegistro());

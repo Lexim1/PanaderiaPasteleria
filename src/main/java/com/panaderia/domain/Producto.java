@@ -8,6 +8,7 @@ public class Producto {
     @com.fasterxml.jackson.annotation.JsonIgnore @ManyToOne(optional=false) private Empresa empresa;
     @Column(nullable=false) private String codigo,nombre;
     private String categoria,unidadVenta;
+    @com.fasterxml.jackson.annotation.JsonIgnore @ManyToOne private ConfiguracionOperativa unidadVentaRegistro;
     @Column(nullable=false,precision=12,scale=2) private BigDecimal precio;
     @Enumerated(EnumType.STRING) private Tipo tipo=Tipo.ELABORADO;
     private Integer vidaUtilDias;

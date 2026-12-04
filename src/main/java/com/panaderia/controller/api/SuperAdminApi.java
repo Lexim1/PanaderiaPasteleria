@@ -19,6 +19,10 @@ import java.util.*;
 public class SuperAdminApi {
     private final PlataformaService plataforma;
     private final RespaldoService respaldos;
+    private final RestauracionService restauraciones;
+    @GetMapping("/restauraciones") public List<RestauracionSistema> restauraciones(){return restauraciones.listar();}
+    @PostMapping("/respaldos/{id}/preparar-restauracion") public Map<String,Object> prepararRestauracion(@PathVariable Long id){return restauraciones.preparar(id);}
+    @PostMapping("/respaldos/{id}/restaurar") public RestauracionSistema restaurar(@PathVariable Long id,@Valid @RequestBody RestauracionService.Confirmacion d){return restauraciones.restaurar(id,d);}
 
     @GetMapping("/empresas")
     public List<Map<String, Object>> empresas(@RequestParam(required = false) EstadoEmpresa estado, @RequestParam(required = false) String q) {
@@ -43,6 +47,11 @@ public class SuperAdminApi {
     @PostMapping("/empresas/{id}/estado")
     public Map<String, Object> estado(@PathVariable Long id, @Valid @RequestBody CambioEstado d) {
         return plataforma.cambiarEstado(id, d);
+    }
+
+    @DeleteMapping("/empresas/{id}") @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void desactivar(@PathVariable Long id) {
+        plataforma.cambiarEstado(id, new CambioEstado(EstadoEmpresa.DESACTIVADA, "Baja de empresa por API"));
     }
 
     @GetMapping("/empresas/{id}/modulos")

@@ -108,8 +108,8 @@ public class AdminApi {
     }
 
     @PostMapping("/usuarios/{id}/restablecer-clave")
-    public Map<String, Object> restablecerClave(@PathVariable Long id) {
-        return cuenta.restablecerClave(id);
+    public Map<String, Object> restablecerClave(@PathVariable Long id, @Valid @RequestBody(required = false) ClaveAdministradaEntrada d) {
+        return cuenta.restablecerClave(id, d);
     }
 
     @PostMapping("/usuarios/{id}/desbloquear")

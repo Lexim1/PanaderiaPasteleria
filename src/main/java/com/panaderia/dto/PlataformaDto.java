@@ -37,6 +37,9 @@ public final class PlataformaDto {
 
     public record CorreoEntrada(@NotBlank @Email @Size(max = 150) String correo) {}
 
+    public record ClaveAdministradaEntrada(@Size(min = 10, max = 72) String nueva,
+                                            @Size(min = 10, max = 72) String confirmacion) {}
+
     public record CodigoEntrada(@NotBlank @Pattern(regexp = "[0-9]{6}", message = "El código tiene 6 dígitos") String codigo) {}
 
     public record RecuperarEntrada(@NotBlank @Email @Size(max = 150) String correo) {}

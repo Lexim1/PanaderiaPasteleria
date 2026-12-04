@@ -6,4 +6,6 @@ public class AnticipoPedido extends RegistroEmpresa {
  @ManyToOne(optional=false) private ConfiguracionOperativa medio;
  @Column(precision=14,scale=2) private BigDecimal monto;
  private String referencia,usuario;
+ @ManyToOne private Caja caja;
+ private boolean reembolso,aplicadoVenta;
 }

@@ -21,8 +21,8 @@ import java.util.zip.*;
 
 /**
  * Respaldos lógicos de toda la base (RF-AU-02, RF-AU-03). Genera un volcado SQL comprimido con la estructura y los datos,
- * calcula su SHA-256 y deja constancia de fecha, tamaño y resultado. La restauración (RF-AU-04) no está implementada: el archivo
- * puede cargarse manualmente con MySQL Workbench o el cliente mysql. El periodo lo define app.respaldo.cron ("-" lo desactiva).
+ * calcula su SHA-256 y deja constancia de fecha, tamaño y resultado. RestauracionService recupera un respaldo verificado en una
+ * base nueva sin reemplazar la base activa. El periodo lo define app.respaldo.cron ("-" lo desactiva).
  * Los archivos contienen hashes de contraseñas: la carpeta no debe versionarse ni compartirse.
  */
 @Service @RequiredArgsConstructor

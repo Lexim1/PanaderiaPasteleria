@@ -16,5 +16,5 @@ public class GestionWeb {
   model.addAttribute("rutaActiva",modulo==null?"/gestion":"/gestion?modulo="+modulo);
   return "gestion";
  }
- @GetMapping("/cambiar-clave") public String clave(){return "clave";}
+ @GetMapping("/cambiar-clave") public String clave(Model model){model.addAttribute("claveAdministrada",ctx.usuario().claveAdministrada());return "clave";}
 }

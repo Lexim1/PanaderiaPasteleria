@@ -33,6 +33,11 @@ public class Usuario {
         return rol == Rol.SUPERADMIN;
     }
 
+    /** El personal depende del administrador de su empresa para definir sus credenciales. */
+    public boolean claveAdministrada() {
+        return rol != null && rol != Rol.ADMIN && rol != Rol.SUPERADMIN;
+    }
+
     public boolean estaBloqueado() {
         return bloqueadoHasta != null && bloqueadoHasta.isAfter(LocalDateTime.now());
     }

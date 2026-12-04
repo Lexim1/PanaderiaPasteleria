@@ -1,26 +1,53 @@
-# Panadería y pastelería
+# Panadería y Pastelería — Backend
 
-Sistema de gestión para panaderías con Java 17, Spring Boot, MySQL y Thymeleaf. Incluye compras y recepciones, inventario por almacén y lote, recetas y producción, ventas, caja, clientes, pedidos y comprobantes internos. La plataforma administra empresas y cada empresa gestiona sus usuarios y operaciones.
+Backend multiempresarial con Java 17, Spring Boot, Spring Security, JPA y MySQL/MariaDB.
+Incluye los controladores web y REST, reglas de negocio, persistencia y pruebas.
 
-## Ejecutar en local
+El frontend se mantiene en [PanaderiaPasteleria-frontend](https://github.com/Lexim1/PanaderiaPasteleria-frontend).
+Es un módulo de recursos Thymeleaf; el backend lo incorpora como dependencia Maven
+y genera un único JAR ejecutable. No es una SPA independiente ni requiere Node.
 
-Crea el esquema vacío con `CREATE DATABASE IF NOT EXISTS panaderia_db CHARACTER SET utf8mb4;` si vas a instalarlo por primera vez. Ejecuta el script de inicio desde PowerShell en la carpeta del proyecto.
+## Compilar los dos repositorios
+
+Clonar ambos y compilar primero el frontend:
 
 ```powershell
-.\iniciar.ps1
+git clone https://github.com/Lexim1/PanaderiaPasteleria-frontend.git
+git clone https://github.com/Lexim1/PanaderiaPasteleria.git
+cd PanaderiaPasteleria-frontend
+.\mvnw.cmd install
+cd ..\PanaderiaPasteleria
+.\mvnw.cmd install
 ```
 
-El script solicita la contraseña de MySQL y arranca el servicio en [localhost:2450](http://localhost:2450/login). Para ejecutar desde tu IDE, configura `DB_URL`, `DB_USER` y `DB_PASSWORD`. Usa `.env.example` como referencia. VS Code puede cargar las variables desde el archivo local `.env`.
+En Linux usar `./mvnw` en lugar de `mvnw.cmd`. En Spring Tools importar ambos como
+proyectos Maven e instalar primero el frontend. El JAR final del backend está en
+`target/PanaderiaPasteleria-0.0.1-SNAPSHOT.jar`; incluye las vistas y recursos web.
 
-En una instalación nueva, la aplicación crea las tablas y la cuenta `superadmin`. Puedes fijar una contraseña inicial de al menos 10 caracteres con `APP_SUPERADMIN_PASSWORD`. Si la dejas vacía, la aplicación genera una clave temporal y la muestra al iniciar. La opción `APP_DEMO_DATA=true` activa los datos de demostración.
+## Configurar y ejecutar
 
-## Operación y pruebas
+Definir DB_URL, DB_USER y DB_PASSWORD en el entorno del proceso. `.env.example`
+es una referencia: Spring Boot no carga automáticamente archivos `.env`.
+Para una instalación nueva configurar APP_SUPERADMIN_PASSWORD y APP_JWT_SECRET.
+No activar el perfil local en producción: contiene cuentas de demostración.
 
-- Registra una empresa desde `/superadmin`. Desde el panel de la empresa, configura sucursal, almacenes, turno, medio de pago e impuesto vigente.
-- Registra un proveedor y un insumo. Crea una compra, ordénala y recibe la mercancía. Puedes recibir por partes y registrar el lote y vencimiento del insumo.
-- Crea el producto, la receta y el plan de producción. El panadero registra el consumo, la producción conforme y las mermas desde Taller.
-- Abre caja, registra la venta en el punto de venta y consulta su ticket. Puedes cerrar la caja y revisar los movimientos de inventario.
-- Importa las colecciones de `postman/`. Configura `baseUrl` y las credenciales de la aplicación en el entorno. La API usa HTTP Basic y las vistas usan sesión.
-- Ejecuta `.\mvnw.cmd test` con `DB_URL`, `DB_USER` y `DB_PASSWORD` configuradas para una base de pruebas. Las pruebas de integración de `pruebas/` crean registros y se deben ejecutar sobre un esquema de pruebas.
+```bash
+java -jar target/PanaderiaPasteleria-0.0.1-SNAPSHOT.jar
+```
 
-Consulta el [flujo de operación](docs/VIDEO-Y-REQUERIMIENTOS.md), la [matriz de requerimientos](docs/MATRIZ-REQUERIMIENTOS.md) y las [consultas de integridad](pruebas/VERIFICAR-OPERACION-VIDEO.sql). Las ventas al crédito, promociones y facturación electrónica figuran entre los requerimientos pendientes.
+Para MariaDB en cPanel añadir:
+`--spring.jpa.database-platform=org.hibernate.dialect.MariaDBDialect`.
+El puerto predeterminado es 2450. El arranque actualiza el esquema de forma aditiva;
+conservar una copia de seguridad antes de actualizar una instalación existente.
+
+Autenticación REST: POST `/api/auth/token`; panel web: `/login`.
+La API se documenta en `/swagger-ui.html` cuando está habilitada.
+Las contraseñas del personal se administran desde Personal por el ADMIN de su empresa.
+Las categorías y unidades se administran por empresa y se seleccionan por ID.
+
+## Alcance y pendientes
+
+Los comprobantes locales no equivalen a una aceptación tributaria de SUNAT.
+La emisión oficial requiere los accesos y certificado/proveedor correspondientes.
+El correo real requiere SMTP configurado y permitido por el servidor.
+No se incluyen contraseñas reales, bases de datos, respaldos, tokens o evidencias privadas.

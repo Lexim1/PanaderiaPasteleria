@@ -13,4 +13,7 @@ public class PagoOperacion extends RegistroEmpresa {
 @ManyToOne(optional=false) private ConfiguracionOperativa medio;
 @Column(precision=14,scale=2,nullable=false) private BigDecimal monto;
 private String referencia,usuario;
+private String conciliacion="PENDIENTE",conciliadoPor;
+@Column(length=500) private String observacionConciliacion;
+private LocalDateTime conciliadoEn;
 }

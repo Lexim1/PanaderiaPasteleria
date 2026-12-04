@@ -82,12 +82,12 @@ public class CuentaVigenteConfig implements WebMvcConfigurer {
                 }
                 if (deplataforma(uri)) { negar(req, res, "Operación reservada al superadministrador de la plataforma"); return false; }
 
-                if (u.isCambioClavePendiente() && !esClave(uri)) {
-                    if (esApi(uri)) negar(req, res, "Cambie su contraseña temporal en /api/gestion/clave");
+                if (u.isCambioClavePendiente() && !esClave(uri) && !uri.equals("/gestion/api/cuenta") && !uri.equals("/api/gestion/cuenta")) {
+                    if (esApi(uri)) negar(req, res, u.claveAdministrada() ? "Solicite al administrador de su empresa que defina su contraseña" : "Cambie su contraseña temporal en /api/gestion/clave");
                     else res.sendRedirect("/cambiar-clave");
                     return false;
                 }
-                if (u.isRequiereCorreo() && !u.isCorreoVerificado() && !esClave(uri) && !esCorreo(uri)) {
+                if (!u.claveAdministrada() && u.isRequiereCorreo() && !u.isCorreoVerificado() && !esClave(uri) && !esCorreo(uri)) {
                     if (esApi(uri)) negar(req, res, "Registre y verifique su correo de recuperación (POST /api/gestion/correo-recuperacion) antes de operar");
                     else res.sendRedirect("/cambiar-clave");
                     return false;
@@ -103,6 +103,6 @@ public class CuentaVigenteConfig implements WebMvcConfigurer {
                 }
                 return true;
             }
-        }).excludePathPatterns("/login", "/error", "/error/**", "/logout", "/recuperar", "/api/auth/recuperar", "/api/auth/recuperar/**");
+        }).excludePathPatterns("/login", "/error", "/error/**", "/logout", "/recuperar", "/api/auth/token", "/api/auth/recuperar", "/api/auth/recuperar/**");
     }
 }

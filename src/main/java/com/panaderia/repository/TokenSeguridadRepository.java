@@ -8,6 +8,7 @@ import java.util.*;
 
 public interface TokenSeguridadRepository extends JpaRepository<TokenSeguridad, Long> {
     /** Último código vigente (no usado) de un usuario para un propósito. */
+    @Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
     Optional<TokenSeguridad> findFirstByUsuarioIdAndTipoAndUsadoFalseOrderByIdDesc(Long usuarioId, TokenSeguridad.Tipo tipo);
 
     /** Para limitar cuántos códigos se pueden pedir por hora. */
